@@ -62,7 +62,11 @@ identifiant Shopify, même identifiant URL ou même nom) est ignoré — jamais 
 - Actif dans Shopify → mis en ligne s'il est complet, sinon brouillon ; brouillon / archivé dans Shopify → brouillon.
 - Import par lots de 2 produits : on peut l'arrêter et le reprendre ; le relancer n'ajoute que les nouveaux produits.
 
-À configurer une fois sur le serveur (variables d'environnement, puis redémarrage) :
+À configurer une fois, au choix :
+- **dans l'administration** : Réglages → Import Shopify (adresse `*.myshopify.com` + clé d'accès). La clé est
+  chiffrée en base (dérivée de `DJANGO_SECRET_KEY` : si cette clé du site change, ressaisir la clé Shopify) et
+  n'est jamais réaffichée (seuls ses 4 derniers caractères). Propriétaire et Administrateurs uniquement.
+- **ou sur le serveur** (prioritaire si présent) : variables d'environnement, puis redémarrage :
 ```
 SHOPIFY_STORE_DOMAIN=ma-boutique.myshopify.com
 SHOPIFY_ADMIN_TOKEN=(jeton d'une application personnalisée Shopify, droit read_products uniquement — à ne jamais partager)

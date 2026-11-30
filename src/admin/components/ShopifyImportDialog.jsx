@@ -97,9 +97,8 @@ export default function ShopifyImportDialog({ open, onClose, onImported }) {
         {config === null && <p className="adm-muted">Vérification de la connexion à Shopify…</p>}
         {config && !config.configured && (
           <p className="adm-shopify-import__error" role="alert">
-            Shopify n'est pas configuré sur le serveur : {config.message} Ajoutez SHOPIFY_STORE_DOMAIN et SHOPIFY_ADMIN_TOKEN
-            (jeton d'une application personnalisée Shopify avec le seul droit <code>read_products</code>) aux variables
-            d'environnement du serveur, puis redémarrez-le.
+            Shopify n'est pas encore connecté : {config.message} Renseignez l'adresse de la boutique et la clé d'accès
+            dans <Link to="/admin/settings">Réglages → Import Shopify</Link>, puis rouvrez cette fenêtre.
           </p>
         )}
         {config?.configured && phase === 'idle' && <p className="adm-muted">Boutique : {config.shop}</p>}

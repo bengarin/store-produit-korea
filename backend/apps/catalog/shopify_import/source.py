@@ -58,9 +58,9 @@ DEFAULT_API_VERSION = "2026-01"
 
 def check_credentials(domain: str, token: str) -> None:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.myshopify\.com", domain or ""):
-        raise SourceError("SHOPIFY_STORE_DOMAIN doit être du type « ma-boutique.myshopify.com ».")
+        raise SourceError("Adresse de la boutique Shopify manquante ou invalide (attendu : ma-boutique.myshopify.com).")
     if not token:
-        raise SourceError("SHOPIFY_ADMIN_TOKEN manquant (jeton d'une application personnalisée, droit read_products).")
+        raise SourceError("Clé d'accès Shopify manquante (jeton d'une application personnalisée, droit read_products).")
 
 
 def fetch_page(domain: str, token: str, version: str, *, first: int, after: str | None = None,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Download, KeyRound, Lock, Mail, Save, Store, Timer, Truck } from 'lucide-react';
+import { CloudDownload, Download, KeyRound, Lock, Mail, Save, Store, Timer, Trash2, Truck } from 'lucide-react';
 import { admin, adminUrl } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { Button, ButtonLink, Card, ErrorState, Field, Notice, PageHeader, SkeletonRows } from '../components/ui.jsx';
@@ -219,6 +219,97 @@ function QuickOrderCard({ data, editable, onSaved }) {
   );
 }
 
+/**
+ * Import Shopify (bouton de la page Produits) : adresse de la boutique et clé d'accès en lecture seule.
+ * La clé est chiffrée côté serveur et n'est JAMAIS renvoyée : seuls ses 4 derniers caractères sont affichés.
+ */
+function ShopifyCard() {
+  const showToast = useToast();
+  const { data, error, reload, setData } = useApi('/settings/shopify');
+  const [domain, setDomain] = useState(null);
+  const [token, setToken] = useState('');
+  const [replacing, setReplacing] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [busy, setBusy] = useState(false);
+
+  if (error) return <Card title="Import Shopify"><ErrorState error={error} onRetry={reload} /></Card>;
+  if (!data) return <Card title="Import Shopify"><SkeletonRows rows={2} /></Card>;
+  const currentDomain = domain ?? data.domain;
+  const askToken = !data.tokenSet || replacing;
+
+  const send = async (body, message) => {
+    setFieldErrors({});
+    setBusy(true);
+    try {
+      const res = await admin.patch('/settings/shopify', body);
+      setData(res);
+      setDomain(null);
+      setToken('');
+      setReplacing(false);
+      showToast(message);
+    } catch (err) {
+      setFieldErrors({ domain: err.fieldMessage?.('domain'), token: err.fieldMessage?.('token'), other: err.fields ? null : err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const save = (e) => {
+    e.preventDefault();
+    const body = { domain: currentDomain.trim().toLowerCase() };
+    if (token.trim()) body.token = token.trim();
+    send(body, 'Réglages Shopify enregistrés');
+  };
+  const dirty = currentDomain !== data.domain || Boolean(token.trim());
+
+  return (
+    <Card title={<><CloudDownload size={17} aria-hidden="true" /> Import Shopify</>}>
+      <form onSubmit={save} className="adm-form-grid" noValidate autoComplete="off">
+        <div className="adm-form-grid__full">
+          <Field label="Adresse de la boutique Shopify" htmlFor="shopify-domain" error={fieldErrors.domain}
+            hint="Adresse technique en .myshopify.com (pas votre nom de domaine public), sans https://.">
+            <input id="shopify-domain" className="adm-input" value={currentDomain} placeholder="ma-boutique.myshopify.com"
+              onChange={(e) => setDomain(e.target.value)} spellCheck={false} autoCapitalize="none" />
+          </Field>
+        </div>
+        <div className="adm-form-grid__full">
+          {askToken ? (
+            <Field label="Clé d'accès Shopify (Admin API)" htmlFor="shopify-token" error={fieldErrors.token}
+              hint="Jeton d'une application personnalisée Shopify avec le seul droit read_products. Enregistré chiffré, jamais réaffiché.">
+              <input id="shopify-token" type="password" className="adm-input" value={token} autoComplete="new-password"
+                onChange={(e) => setToken(e.target.value)} spellCheck={false} placeholder="shpat_…" />
+            </Field>
+          ) : (
+            <Field label="Clé d'accès Shopify (Admin API)">
+              <p className="adm-shopify-token">
+                <Lock size={15} aria-hidden="true" /> Clé enregistrée <code>{data.tokenHint}</code>
+                <Button variant="secondary" size="sm" onClick={() => setReplacing(true)}>Remplacer</Button>
+                <Button variant="ghost" size="sm" icon={Trash2} loading={busy}
+                  onClick={() => send({ clearToken: true }, 'Clé Shopify supprimée')}>Supprimer</Button>
+              </p>
+            </Field>
+          )}
+        </div>
+        {(data.serverOverride.domain || data.serverOverride.token) && (
+          <div className="adm-form-grid__full">
+            <Notice tone="info">
+              Le serveur fournit déjà {data.serverOverride.domain && data.serverOverride.token ? "l'adresse et la clé" : data.serverOverride.domain ? "l'adresse" : 'la clé'} Shopify
+              (variables d'environnement) : ces valeurs-là sont utilisées en priorité.
+            </Notice>
+          </div>
+        )}
+        {fieldErrors.other && <div className="adm-form-grid__full"><Notice tone="danger">{fieldErrors.other}</Notice></div>}
+        <p className="adm-footnote adm-form-grid__full">
+          Sert uniquement au bouton « Importer depuis Shopify » (page Produits) : lecture seule, Shopify n'est jamais modifié.
+        </p>
+        <div className="adm-form-grid__full adm-shopify-actions">
+          <Button type="submit" icon={Save} loading={busy} disabled={!dirty}>Enregistrer</Button>
+          {replacing && <Button variant="secondary" onClick={() => { setReplacing(false); setToken(''); }}>Annuler</Button>}
+        </div>
+      </form>
+    </Card>
+  );
+}
+
 function ShippingCard({ editable, mode }) {
   const showToast = useToast();
   const { data: zones, error, reload } = useApi('/shipping/zones');
@@ -398,6 +489,7 @@ export default function SettingsPage() {
       {viewStore && data && <DeliveryConfigCard key={`delivery-${version}`} data={data} editable={editable} onSaved={setData} />}
       {viewStore && data && <QuickOrderCard key={`quick-${version}`} data={data} editable={editable} onSaved={setData} />}
       {viewStore && <ShippingCard editable={editable} mode={data?.deliveryMode || 'zones'} />}
+      {can(user, 'importShopify') && <ShopifyCard />}
       {can(user, 'viewNewsletter') && <EmailCard />}
       {can(user, 'viewNewsletter') && <NewsletterCard />}
       <AccountSecurity />

@@ -332,6 +332,8 @@ textarea.adm-input { resize: vertical; min-height: 80px; }
 .adm-shopify-import__list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-items: center; padding: 8px 12px; border-top: 1px solid #efe8dc; font-size: 13.5px; }
 .adm-shopify-import__list li:first-child { border-top: 0; }
 .adm-shopify-import__list li > .adm-muted { grid-column: 2; font-size: 12.5px; }
+.adm-shopify-token { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.adm-shopify-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .adm-shopify-import__title { min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
 .adm-modal__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #efe8dc; }
 .adm-modal__head h2 { margin: 0; font-size: 17px; font-weight: 700; }

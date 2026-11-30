@@ -1,8 +1,9 @@
 """
 Import Shopify lancé depuis l'administration (bouton « Importer depuis Shopify » de la page Produits).
 
-- Lit Shopify en LECTURE SEULE (API Admin GraphQL, variables SHOPIFY_STORE_DOMAIN / SHOPIFY_ADMIN_TOKEN /
-  SHOPIFY_API_VERSION du serveur) : TOUS les produits (actifs, brouillons, archivés).
+- Lit Shopify en LECTURE SEULE (API Admin GraphQL) : TOUS les produits (actifs, brouillons, archivés).
+  Accès : Réglages → Import Shopify (adresse + clé chiffrée en base), ou variables d'environnement du serveur
+  SHOPIFY_STORE_DOMAIN / SHOPIFY_ADMIN_TOKEN / SHOPIFY_API_VERSION, prioritaires si elles existent.
 - AJOUT SEULEMENT : un produit déjà présent dans Jodhur (même identifiant Shopify, même identifiant URL ou même
   nom) est ignoré — jamais modifié, remplacé ni supprimé.
 - Chaque nouveau produit est créé avec ses variantes, ses metafields et TOUTES ses images (téléchargées dans le
@@ -33,14 +34,40 @@ class ShopifyImportError(Exception):
     pass
 
 
+def credentials() -> tuple[str, str, str]:
+    """(domaine, clé, version) : variables du serveur d'abord, sinon Réglages → Import Shopify."""
+    from apps.core.secrets import SecretUnreadable, decrypt_secret
+    from apps.store_settings.models import StoreSettings
+
+    env = os.environ
+    domain, token = env.get("SHOPIFY_STORE_DOMAIN", ""), env.get("SHOPIFY_ADMIN_TOKEN", "")
+    if not domain or not token:
+        stored = StoreSettings.load()
+        domain = domain or stored.shopify_store_domain
+        if not token and stored.shopify_admin_token_encrypted:
+            try:
+                token = decrypt_secret(stored.shopify_admin_token_encrypted)
+            except SecretUnreadable as exc:
+                raise src.SourceError(
+                    "La clé Shopify enregistrée est illisible (clé du site changée) : ressaisissez-la dans Réglages."
+                ) from exc
+    return domain, token, env.get("SHOPIFY_API_VERSION", src.DEFAULT_API_VERSION)
+
+
 def settings_status() -> dict:
-    domain = os.environ.get("SHOPIFY_STORE_DOMAIN", "")
-    token = os.environ.get("SHOPIFY_ADMIN_TOKEN", "")
     try:
+        domain, token, _version = credentials()
         src.check_credentials(domain, token)
     except src.SourceError as exc:
-        return {"configured": False, "shop": domain or None, "message": str(exc)}
+        stored_domain = os.environ.get("SHOPIFY_STORE_DOMAIN") or _stored_domain()
+        return {"configured": False, "shop": stored_domain or None, "message": str(exc)}
     return {"configured": True, "shop": domain, "message": ""}
+
+
+def _stored_domain() -> str:
+    from apps.store_settings.models import StoreSettings
+
+    return StoreSettings.load().shopify_store_domain
 
 
 def _command():
@@ -64,12 +91,12 @@ def _options() -> dict:
 
 def import_next(after: str | None, *, actor=None, request=None) -> dict:
     """Importe le lot suivant. Renvoie les résultats du lot et le curseur du lot suivant (None = terminé)."""
-    env = os.environ
     try:
+        domain, token, version = credentials()
         nodes, following = src.fetch_page(
-            env.get("SHOPIFY_STORE_DOMAIN", ""),
-            env.get("SHOPIFY_ADMIN_TOKEN", ""),
-            env.get("SHOPIFY_API_VERSION", src.DEFAULT_API_VERSION),
+            domain,
+            token,
+            version,
             first=PAGE_SIZE,
             after=after or None,
             query=None,  # tous les statuts
