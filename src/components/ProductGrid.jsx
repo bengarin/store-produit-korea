@@ -45,6 +45,7 @@ export default function ProductGrid({ category = 'all', onlyFavorites = false, i
               onToggleFavorite={toggleFavorite}
               onAdd={handleAdd}
               hoverSwap={catalog}
+              catalogLayout={catalog}
             />
           ))}
         </div>

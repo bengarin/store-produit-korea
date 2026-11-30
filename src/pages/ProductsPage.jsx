@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Heart, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronRight, Heart, SlidersHorizontal, X } from 'lucide-react';
 import Header from '../components/Header.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import ProductGrid from '../components/ProductGrid.jsx';
@@ -147,7 +147,7 @@ export default function ProductsPage() {
       <Header />
       <main className={`container section products-page${!collection && !curated ? ' products-page--catalog' : ''}`}>
         {collection ? <CollectionHero collection={collection} /> : !curated ? (
-          <CatalogHero query={query} categoryLabel={chips.find((c) => c.key === 'cat')?.label} total={products.length} />
+          <CatalogHero query={query} categoryLabel={chips.find((c) => c.key === 'cat')?.label} />
         ) : (
         <header className="section-head">
           <p className="eyebrow">{query ? t('search.eyebrow') : onlyFavorites ? t('products.eyebrowFavorites') : ingredient ? t('products.eyebrowIngredient') : t('products.eyebrow')}</p>
@@ -167,7 +167,7 @@ export default function ProductsPage() {
         <div className="collection">
           <aside className="collection__sidebar" aria-label={t('filters.title')}>
             <div className="collection__sidebar-head">
-              <h2 className="collection__sidebar-title">{t('filters.title')}</h2>
+              <h2 className="collection__sidebar-title"><SlidersHorizontal size={20} aria-hidden="true" className="collection__sidebar-icon" />{t('filters.title')}</h2>
               {nActive > 0 && <button type="button" className="filter-clear" onClick={clearAll}>{t('filters.clearShort')}</button>}
             </div>
             <FilterPanel {...panel} state={filters} onChange={apply} live />
@@ -246,28 +246,25 @@ function CuratedList({ items, onlyFavorites }) {
  * Bandeau de la page « Nos produits » (image de fond propre à cette page) : fil d'Ariane, titre = catégorie choisie
  * (sinon « Nos produits »), nombre de produits. Texte aligné au début de ligne (gauche en FR, droite en AR).
  */
-function CatalogHero({ query, categoryLabel, total }) {
+function CatalogHero({ query, categoryLabel }) {
   const { t } = useI18n();
   const current = query ? t('search.title', { query }) : categoryLabel || t('products.title');
+  const Sep = () => <ChevronRight size={15} aria-hidden="true" className="catalog-hero__sep" />;
   return (
     <header className="catalog-hero">
+      <h1 className="section-title catalog-hero__title"><bdi>{current}</bdi></h1>
+      <span className="catalog-hero__rule" aria-hidden="true" />
       <nav className="catalog-hero__crumbs" aria-label={t('catalog.breadcrumb')}>
         <Link to="/">{t('nav.home')}</Link>
-        <span className="catalog-hero__sep" aria-hidden="true">/</span>
+        <Sep />
         {categoryLabel || query ? <Link to="/produits">{t('nav.shop')}</Link> : <span aria-current="page">{t('nav.shop')}</span>}
         {(categoryLabel || query) && (
           <>
-            <span className="catalog-hero__sep" aria-hidden="true">/</span>
+            <Sep />
             <span aria-current="page"><bdi>{categoryLabel || `« ${query} »`}</bdi></span>
           </>
         )}
       </nav>
-      <p className="eyebrow">{query ? t('search.eyebrow') : t('products.eyebrow')}</p>
-      <h1 className="section-title catalog-hero__title"><bdi>{current}</bdi></h1>
-      {/* Catégorie choisie : le nombre de produits est déjà dans la barre d'outils (pas de doublon). */}
-      {!categoryLabel && (
-        <p className="section-intro catalog-hero__intro">{query ? t('search.intro') : t('products.intro', { count: total })}</p>
-      )}
     </header>
   );
 }

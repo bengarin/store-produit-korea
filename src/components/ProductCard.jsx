@@ -2,6 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Check, Leaf } from 'lucide-react';
 import ProductImage from './ProductImage.jsx';
+import Stars from './Stars.jsx';
 import useReveal from '../hooks/useReveal.js';
 import { formatPrice } from '../utils/currency.js';
 import { useCatalog } from '../context/CatalogContext.jsx';
@@ -10,7 +11,8 @@ import { useI18n } from '../i18n/I18nContext.jsx';
 
 // `linked` : toute la carte mène à la fiche (le nom du produit couvre la carte ; favoris et panier restent au-dessus).
 // `hoverSwap` : au survol (souris uniquement), 2e photo du même produit en fondu ; sur écran tactile, photo principale.
-function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, animate = true, variant = 'default', linked = false, hoverSwap = false }) {
+// `catalogLayout` : présentation de la page catalogue (maquette) — cœur à côté du prix, un seul bouton, note réelle seulement.
+function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, animate = true, variant = 'default', linked = false, hoverSwap = false, catalogLayout = false }) {
   const { categoryLabel, topCategory } = useCatalog();
   const { t, tc, autoDir } = useI18n();
   const scene = variant === 'scene';
@@ -30,6 +32,17 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
   const second = hoverSwap && !scene ? (product.hoverImage || product.secondImage) : null;
   const swap = second && second.src !== mainImage?.src ? second : null;
 
+  const favButton = (
+    <button
+      className={`fav-btn ${catalogLayout ? 'fav-btn--inline' : ''} ${isFavorite ? 'is-active' : ''}`}
+      onClick={() => onToggleFavorite(product.id)}
+      aria-pressed={isFavorite}
+      aria-label={isFavorite ? t('card.favRemove', { name }) : t('card.favAdd', { name })}
+    >
+      <Heart size={catalogLayout ? 21 : 19} strokeWidth={1.6} />
+    </button>
+  );
+
   const handleAdd = () => {
     if (onAdd(product) === false) return; // fiche ouverte pour choisir une option, ou produit indisponible
     setAdded(true);
@@ -40,18 +53,11 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
   return (
     <article
       ref={revealRef}
-      className={`product-card ${scene ? 'product-card--scene' : ''}${linked ? ' product-card--linked' : ''} ${animate ? `reveal ${visible ? 'is-visible' : ''}` : 'is-visible'}`}
+      className={`product-card ${scene ? 'product-card--scene' : ''}${catalogLayout ? ' product-card--catalog' : ''}${linked ? ' product-card--linked' : ''} ${animate ? `reveal ${visible ? 'is-visible' : ''}` : 'is-visible'}`}
       style={animate ? { '--reveal-delay': `${Math.min(index, 5) * 80}ms` } : undefined}
     >
-      <button
-        className={`fav-btn ${isFavorite ? 'is-active' : ''}`}
-        onClick={() => onToggleFavorite(product.id)}
-        aria-pressed={isFavorite}
-        aria-label={isFavorite ? t('card.favRemove', { name }) : t('card.favAdd', { name })}
-      >
-        <Heart size={19} strokeWidth={1.6} />
-      </button>
-      <span className="product-card__badge"><Leaf size={13} aria-hidden="true" />{[...new Set(product.categories.map(topCategory))].map((c) => tc(categoryLabel(c))).join(' · ')}</span>
+      {!catalogLayout && favButton}
+      {!catalogLayout && <span className="product-card__badge"><Leaf size={13} aria-hidden="true" />{[...new Set(product.categories.map(topCategory))].map((c) => tc(categoryLabel(c))).join(' · ')}</span>}
       <Link to={url} className="product-card__media" tabIndex={-1} aria-hidden="true">
         <ProductImage image={mainImage} />
         {scene && product.hoverImage && (
@@ -64,13 +70,22 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
           <Link to={url}>{product.displayName}</Link>
         </h3>
         <p className="product-card__line" dir={autoDir}>{product.cardLine}</p>
+        {catalogLayout && product.reviews && (
+          <p className="product-card__rating">
+            <Stars value={product.reviews.average} size={14} label={t('reviews.averageAria', { average: product.reviews.average })} />
+            <span>({product.reviews.count})</span>
+          </p>
+        )}
+        <div className="product-card__price-row">
         <p className="product-card__price">
           {formatPrice(product.price)}
           {compare && <s className="product-card__compare"><span className="sr-only">{t('common.compareAt')}</span>{formatPrice(compare)}</s>}
           {!canBuy && <span className="product-card__stock">{statusLabel}</span>}
         </p>
+        {catalogLayout && favButton}
+        </div>
         <div className="product-card__actions">
-          {!scene && <Link to={url} className="btn btn--soft">{t('card.details')}</Link>}
+          {!scene && !catalogLayout && <Link to={url} className="btn btn--soft">{t('card.details')}</Link>}
           <button
             className={`btn btn--primary ${added ? 'is-added' : ''}`}
             onClick={handleAdd}
