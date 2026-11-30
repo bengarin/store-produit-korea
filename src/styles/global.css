@@ -68,7 +68,10 @@ body {
   font-size: var(--fs-md);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  /* Pas de défilement horizontal. « clip » (et non « hidden ») ne crée pas de zone de défilement :
+     la barre de navigation (position: sticky) reste fixée en haut, y compris sur Safari / iPhone. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
