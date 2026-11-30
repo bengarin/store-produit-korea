@@ -41,13 +41,6 @@ class StoreSettings(models.Model):
     )
     # Commande rapide (formulaire court sur la fiche produit) : désactivée tant que l'admin ne l'active pas.
     quick_order_enabled = models.BooleanField("commande rapide activée", default=False)
-    # Import Shopify (bouton de la page Produits) : adresse *.myshopify.com et clé d'accès en lecture seule.
-    # La clé est CHIFFRÉE (apps.core.secrets) et jamais renvoyée par l'API. Les variables d'environnement du
-    # serveur (SHOPIFY_STORE_DOMAIN / SHOPIFY_ADMIN_TOKEN), si elles existent, restent prioritaires.
-    shopify_store_domain = models.CharField("boutique Shopify (*.myshopify.com)", max_length=255, blank=True)
-    shopify_admin_token_encrypted = models.TextField("clé d'accès Shopify (chiffrée)", blank=True, editable=False)
-    shopify_admin_token_hint = models.CharField("4 derniers caractères de la clé", max_length=4, blank=True,
-                                                editable=False)  # fmt: skip
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

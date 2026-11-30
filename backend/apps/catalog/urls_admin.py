@@ -30,7 +30,6 @@ urlpatterns = [
     path("products/<int:pk>/filters", filters_admin.ProductFiltersView.as_view(), name="admin-product-filters"),
     path("products", views.ProductListCreateView.as_view(), name="admin-products"),
     path("products/quick-order", views.ProductQuickOrderBulkView.as_view(), name="admin-products-quick-order"),
-    path("products/shopify-import", views.ShopifyImportView.as_view(), name="admin-products-shopify-import"),
     path("products/<int:pk>", views.ProductDetailView.as_view(), name="admin-product"),
     path("products/<int:pk>/status", views.ProductStatusView.as_view(), name="admin-product-status"),
     path("products/<int:pk>/preview", views.ProductPreviewView.as_view(), name="admin-product-preview"),

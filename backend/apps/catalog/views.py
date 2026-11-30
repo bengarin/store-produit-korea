@@ -12,7 +12,7 @@ from apps.store_settings.models import StoreSettings
 
 from . import public, services
 from .models import Category, Product, ProductCategory, ProductImage, ProductMarketingImage, Variant
-from .permissions import CATALOG_PERMISSION, CATEGORY_PERMISSION, SHOPIFY_IMPORT_PERMISSION
+from .permissions import CATALOG_PERMISSION, CATEGORY_PERMISSION
 from .serializers import (
     CategorySerializer,
     MarketingImageSerializer,
@@ -339,37 +339,6 @@ class ProductQuickOrderBulkView(APIView):
                 changes={"quickOrder": mode, "products": changed},
             )  # fmt: skip
         return Response({"updated": len(changed), "productIds": sorted(ids), "quickOrder": mode})
-
-
-class ShopifyImportSerializer(serializers.Serializer):
-    after = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=500)
-
-
-class ShopifyImportView(APIView):
-    """
-    Bouton « Importer depuis Shopify » (page Produits).
-    GET  → Shopify est-il configuré sur le serveur ? (domaine, jamais le jeton)
-    POST {"after": curseur | null} → importe le lot suivant : AJOUT SEULEMENT (produits déjà présents ignorés),
-         images téléchargées et rattachées. Réponse : résultats du lot + curseur suivant (`next`, null = terminé).
-    """
-
-    permission_classes = [SHOPIFY_IMPORT_PERMISSION]
-
-    def get(self, request):
-        from .shopify_import.admin_import import settings_status
-
-        return Response(settings_status())
-
-    def post(self, request):
-        from .shopify_import.admin_import import ShopifyImportError, import_next
-
-        data = ShopifyImportSerializer(data=request.data)
-        data.is_valid(raise_exception=True)
-        try:
-            result = import_next(data.validated_data.get("after"), actor=request.user, request=request)
-        except ShopifyImportError as exc:
-            raise serializers.ValidationError({"shopify": [str(exc)]}) from exc
-        return Response(result)
 
 
 class StatusSerializer(serializers.Serializer):

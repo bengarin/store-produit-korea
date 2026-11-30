@@ -1,12 +1,9 @@
-import os
-
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.audit.services import log_action
-from apps.catalog.permissions import SETTINGS_PERMISSION, SHOPIFY_IMPORT_PERMISSION
-from apps.core.secrets import encrypt_secret
+from apps.catalog.permissions import SETTINGS_PERMISSION
 
 from .models import StoreSettings
 
@@ -108,77 +105,3 @@ class SettingsView(APIView):
             changes={k: str(v) for k, v in serializer.validated_data.items()},
         )
         return Response(serializer.data)
-
-
-# ============================== Import Shopify ==============================
-class ShopifySettingsSerializer(serializers.Serializer):
-    domain = serializers.RegexField(
-        r"^([a-z0-9][a-z0-9-]*\.myshopify\.com)?$",
-        allow_blank=True,
-        required=False,
-        max_length=255,
-        error_messages={"invalid": "Adresse attendue : ma-boutique.myshopify.com (sans https://)."},
-    )
-    # Clé : écriture seulement (jamais renvoyée). Vide / absente = clé inchangée.
-    token = serializers.RegexField(
-        r"^\S{20,200}$",
-        allow_blank=True,
-        required=False,
-        write_only=True,
-        error_messages={"invalid": "Clé invalide : collez le jeton d'accès Admin API complet, sans espace."},
-    )
-    clearToken = serializers.BooleanField(required=False, default=False)
-
-    def validate_domain(self, value):
-        return value.strip().lower()
-
-
-def shopify_settings_payload(obj: StoreSettings) -> dict:
-    return {
-        "domain": obj.shopify_store_domain,
-        "tokenSet": bool(obj.shopify_admin_token_encrypted),
-        "tokenHint": f"····{obj.shopify_admin_token_hint}" if obj.shopify_admin_token_encrypted else "",
-        # Réglages du serveur : prioritaires sur ceux-ci (valeurs jamais renvoyées).
-        "serverOverride": {
-            "domain": bool(os.environ.get("SHOPIFY_STORE_DOMAIN")),
-            "token": bool(os.environ.get("SHOPIFY_ADMIN_TOKEN")),
-        },
-    }
-
-
-class ShopifySettingsView(APIView):
-    """
-    Réglages → Import Shopify. GET : adresse + « clé enregistrée ····abcd » (jamais la clé).
-    PATCH {domain?, token?, clearToken?} : Propriétaire et Admin uniquement ; la clé est chiffrée en base.
-    """
-
-    permission_classes = [SHOPIFY_IMPORT_PERMISSION]
-
-    def get(self, request):
-        return Response(shopify_settings_payload(StoreSettings.load()))
-
-    def patch(self, request):
-        data = ShopifySettingsSerializer(data=request.data)
-        data.is_valid(raise_exception=True)
-        values = data.validated_data
-        obj = StoreSettings.load()
-        changes, fields = {}, []
-        if "domain" in values and values["domain"] != obj.shopify_store_domain:
-            obj.shopify_store_domain = values["domain"]
-            changes["domaine"] = values["domain"] or "(vide)"
-            fields.append("shopify_store_domain")
-        if values.get("clearToken"):
-            obj.shopify_admin_token_encrypted = ""
-            obj.shopify_admin_token_hint = ""
-            changes["clé"] = "supprimée"
-            fields += ["shopify_admin_token_encrypted", "shopify_admin_token_hint"]
-        elif values.get("token"):
-            obj.shopify_admin_token_encrypted = encrypt_secret(values["token"])
-            obj.shopify_admin_token_hint = values["token"][-4:]
-            changes["clé"] = "remplacée"
-            fields += ["shopify_admin_token_encrypted", "shopify_admin_token_hint"]
-        if fields:
-            obj.save(update_fields=[*fields, "updated_at"])
-            # La valeur de la clé n'est jamais journalisée.
-            log_action("settings.shopify_update", actor=request.user, request=request, changes=changes)
-        return Response(shopify_settings_payload(obj))

@@ -1,5 +1,5 @@
 """
-Lecture des produits Shopify (actifs pour la commande ; tous pour le bouton de l'administration), en lecture seule :
+Lecture des produits Shopify ACTIFS, en lecture seule :
 - soit directement par l'API Admin GraphQL (pagination, nouvelles tentatives) ;
 - soit depuis un export JSON (même format : liste des nœuds produits renvoyés par la requête ci-dessous).
 
@@ -15,8 +15,8 @@ import urllib.request
 from html import unescape
 
 PRODUCTS_QUERY = """
-query Produits($first: Int!, $after: String, $query: String) {
-  products(first: $first, after: $after, query: $query, sortKey: ID) {
+query Produits($first: Int!, $after: String) {
+  products(first: $first, after: $after, query: "status:active", sortKey: ID) {
     pageInfo { hasNextPage endCursor }
     nodes {
       id handle title status vendor productType tags descriptionHtml updatedAt
@@ -52,39 +52,24 @@ class SourceError(Exception):
     pass
 
 
-ACTIVE_ONLY = "status:active"
-DEFAULT_API_VERSION = "2026-01"
-
-
-def check_credentials(domain: str, token: str) -> None:
-    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.myshopify\.com", domain or ""):
-        raise SourceError("Adresse de la boutique Shopify manquante ou invalide (attendu : ma-boutique.myshopify.com).")
-    if not token:
-        raise SourceError("Clé d'accès Shopify manquante (jeton d'une application personnalisée, droit read_products).")
-
-
-def fetch_page(domain: str, token: str, version: str, *, first: int, after: str | None = None,
-               query: str | None = ACTIVE_ONLY) -> tuple[list[dict], str | None]:  # fmt: skip
-    """Une page de produits (lecture seule). Renvoie (nœuds, curseur de la page suivante ou None)."""
-    check_credentials(domain, token)
-    url = f"https://{domain}/admin/api/{version or DEFAULT_API_VERSION}/graphql.json"
-    variables = {"first": first, "after": after, "query": query}
-    data = _post_with_retries(url, token, json.dumps({"query": PRODUCTS_QUERY, "variables": variables}).encode())
-    products = data["data"]["products"]
-    following = products["pageInfo"]["endCursor"] if products["pageInfo"]["hasNextPage"] else None
-    return products["nodes"], following
-
-
 def fetch_from_api(domain: str, token: str, version: str, page_size: int = 10, log=print) -> list[dict]:
     """Tous les produits actifs, page par page. 429 / 5xx / THROTTLED → nouvelles tentatives (5 max)."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.myshopify\.com", domain or ""):
+        raise SourceError("SHOPIFY_STORE_DOMAIN doit être du type « ma-boutique.myshopify.com ».")
+    if not token:
+        raise SourceError("SHOPIFY_ADMIN_TOKEN manquant (jeton d'une application personnalisée, droit read_products).")
+    url = f"https://{domain}/admin/api/{version}/graphql.json"
     nodes, after, page = [], None, 0
     while True:
         page += 1
-        batch, after = fetch_page(domain, token, version, first=page_size, after=after)
-        nodes += batch
-        log(f"  page {page} : {len(batch)} produit(s) (total {len(nodes)})")
-        if after is None:
+        body = json.dumps({"query": PRODUCTS_QUERY, "variables": {"first": page_size, "after": after}}).encode()
+        data = _post_with_retries(url, token, body)
+        products = data["data"]["products"]
+        nodes += products["nodes"]
+        log(f"  page {page} : {len(products['nodes'])} produit(s) (total {len(nodes)})")
+        if not products["pageInfo"]["hasNextPage"]:
             return nodes
+        after = products["pageInfo"]["endCursor"]
 
 
 def _post_with_retries(url: str, token: str, body: bytes, attempts: int = 5) -> dict:
