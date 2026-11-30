@@ -28,7 +28,7 @@ from apps.reviews.product_reviews import product_reviews_summary
 from apps.reviews.views import public_reviews
 
 from . import content
-from .bootstrap import data_script, store_data
+from .bootstrap import data_script, full_products, store_data
 
 PRIVATE_PREFIXES = ("/panier", "/commande", "/confirmation", "/admin")
 DEFAULT_DESCRIPTION = "Jodhur — soins coréens et naturels. Livraison partout au Maroc, paiement à la livraison."
@@ -305,9 +305,10 @@ def product(request, slug, lang="fr"):
     if p.status == Product.Status.ARCHIVED:
         return _missing(request, lang, "product_410", status=410)
     base = site_url(request)
-    store = store_data()
-    # Le produit actif est déjà dans les données de démarrage (même format que l'API).
-    data = next(x for x in store["products"] if x["slug"] == p.slug)
+    products = full_products()
+    # Fiche complète du produit actif (même format que GET /products/<slug>) ; les autres : version « carte ».
+    data = next(x for x in products if x["slug"] == p.slug)
+    store = store_data(products, detail=data)
     url = lang_url(base, lang, f"/produits/{p.slug}")
     image = absolute(base, data["seo"]["image"])
     in_stock = data["inStock"]

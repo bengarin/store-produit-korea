@@ -33,7 +33,7 @@ function normalizeVariant(v) {
 
 export function normalizeProduct(raw, images = {}) {
   const gallery = images.galleryImages || raw.images || [];
-  const main = images.mainImage || gallery[0] || null;
+  const main = images.mainImage || gallery[0] || images.cardImage || null;
   return {
     id: raw.id,
     slug: raw.slug || raw.id,
@@ -75,6 +75,8 @@ export function normalizeProduct(raw, images = {}) {
     // Commande rapide : « on », « off » ou « inherit » (= réglage de la boutique, config.quickOrderEnabled).
     quickOrder: ['on', 'off'].includes(raw.quickOrder) ? raw.quickOrder : 'inherit',
     // Note des avis APPROUVÉS (mode API, présente seulement s'il en existe) ; null = aucune étoile affichée.
+    // Version « carte » (listes, données de démarrage) : textes longs et galerie absents → fiche à charger.
+    detail: raw.detail !== false,
     reviews: raw.reviews?.count > 0 && Number.isFinite(Number(raw.reviews.average))
       ? { count: Number(raw.reviews.count), average: Number(raw.reviews.average) } : null,
   };
@@ -122,10 +124,23 @@ export const LOCAL_CATALOG = LOCAL_PRODUCTS.map((p) => normalizeProduct(p, PRODU
 /** Réponse de GET /products (ou données de démarrage) → produits au format de la boutique. */
 export const normalizeProducts = (items) => (items || []).map((p) => normalizeProduct(p, p));
 
+/** Catalogue pour les listes : version « carte » (sans les textes longs, chargés avec la fiche). */
 export async function fetchProducts({ signal } = {}) {
   if (DATA_SOURCE === 'local') return LOCAL_CATALOG;
-  const data = await api.get(ENDPOINTS.products, { signal });
+  const data = await api.get(`${ENDPOINTS.products}?fields=card`, { signal });
   return normalizeProducts(data?.items || data);
+}
+
+/** Fiche complète d'un produit (descriptions, ingrédients, galerie, visuels marketing). */
+export async function fetchProductDetail(slug, { signal } = {}) {
+  const data = await api.get(ENDPOINTS.product(slug), { signal });
+  return normalizeProduct(data, data);
+}
+
+/** Mots des textes longs de chaque produit (FR + AR) : index de recherche, chargé quand on cherche. */
+export async function fetchSearchIndex({ signal } = {}) {
+  const data = await api.get(`${ENDPOINTS.products}?fields=search`, { signal });
+  return data?.items || [];
 }
 
 /**

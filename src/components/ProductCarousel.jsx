@@ -5,6 +5,9 @@ import { useCart } from '../context/CartContext.jsx';
 import useQuickAdd from '../hooks/useQuickAdd.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
+// Au-delà, les points ne tiennent plus sur une ligne d'un petit écran (26 px chacun, 320 px de large).
+const MAX_DOTS = 8;
+
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -76,7 +79,11 @@ export default function ProductCarousel({ products, label }) {
       <button className="carousel__arrow carousel__arrow--next" onClick={() => goTo(Math.min(products.length - 1, state.index + 1))} disabled={state.atEnd} aria-label={t('carousel.next')}>
         <ChevronRight size={20} />
       </button>
-      {state.pages > 1 && (
+      {state.pages > MAX_DOTS && (
+        // Beaucoup de produits : compteur « 3 / 12 » (une longue rangée de points élargissait la page sur mobile).
+        <p className="carousel__count" aria-hidden="true">{Math.min(state.index, state.pages - 1) + 1} / {state.pages}</p>
+      )}
+      {state.pages > 1 && state.pages <= MAX_DOTS && (
         <div className="carousel__dots">
           {Array.from({ length: state.pages }, (_, i) => (
             <button key={i} className={`carousel__dot ${i === Math.min(state.index, state.pages - 1) ? 'is-active' : ''}`} onClick={() => goTo(i)} aria-label={t('carousel.goTo', { index: i + 1 })} aria-current={i === state.index ? 'true' : undefined} />

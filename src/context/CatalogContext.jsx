@@ -1,11 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DATA_SOURCE } from '../config/env.js';
-import { fetchProducts, LOCAL_CATALOG, localizeCategory, localizeCollection, localizeProduct, normalizeProducts } from '../services/productService.js';
+import {
+  fetchProductDetail, fetchProducts, fetchSearchIndex, LOCAL_CATALOG, localizeCategory, localizeCollection, localizeProduct, normalizeProduct,
+  normalizeProducts,
+} from '../services/productService.js';
 import { bootstrapData } from '../services/bootstrap.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { fetchCategories, fetchCollections, fetchFilters } from '../services/categoryService.js';
 import { fetchStoreConfig, mergeStoreConfig } from '../services/configService.js';
-import { indexProduct, searchEntries } from '../utils/search.js';
+import { indexProduct, normalize, searchEntries } from '../utils/search.js';
 import { LOCAL_CATEGORIES } from '../data/local/categories.js';
 import { STORE_CONFIG } from '../config/store.js';
 
@@ -17,7 +20,16 @@ const isLocal = DATA_SOURCE === 'local';
  * - Local : disponible immédiatement (aucun écran de chargement, rendu identique).
  * - API   : chargé au démarrage ; écran d'attente puis d'erreur avec « Réessayer ».
  */
-/** Données jointes par le serveur à la page : catalogue prêt dès le premier rendu (aucun appel réseau). */
+/**
+ * Données jointes par le serveur à la page : catalogue prêt dès le premier rendu (aucun appel réseau).
+ * `products` = version « carte » (listes, panier, recherche par nom) ; `product` = fiche complète du produit
+ * de la page (page produit seulement). Les autres fiches sont chargées à l'ouverture (GET /products/<slug>).
+ */
+function bootDetails() {
+  const raw = isLocal ? null : bootstrapData()?.product;
+  return raw?.id ? { [raw.id]: normalizeProduct(raw, raw) } : {};
+}
+
 function bootState() {
   const boot = isLocal ? null : bootstrapData();
   if (!boot?.products || !boot.categories || !boot.config) return null;
@@ -43,6 +55,34 @@ export function CatalogProvider({ children, preset = null }) {
     return bootState() || { status: 'loading', products: [], categories: [], filters: [], collections: [], config: STORE_CONFIG, error: null };
   });
   const [attempt, setAttempt] = useState(0);
+  // Fiches complètes déjà chargées (id → produit) et index de recherche des textes longs (id → texte).
+  const [details, setDetails] = useState(bootDetails);
+  const [bodyIndex, setBodyIndex] = useState(null);
+  const pending = useRef(new Set());
+  const searchRequested = useRef(false);
+
+  /** Charge la fiche complète d'un produit « carte » (une seule fois ; un échec permet de réessayer). */
+  const [detailErrors, setDetailErrors] = useState({});
+  const loadDetail = useCallback((id) => {
+    if (!id || pending.current.has(id)) return;
+    pending.current.add(id);
+    setDetailErrors((e) => (e[id] ? { ...e, [id]: false } : e));
+    fetchProductDetail(id)
+      .then((full) => setDetails((d) => ({ ...d, [id]: full })))
+      .catch(() => {
+        pending.current.delete(id);
+        setDetailErrors((e) => ({ ...e, [id]: true }));
+      });
+  }, []);
+
+  /** Index des descriptions / ingrédients : téléchargé à la première recherche seulement. */
+  const requestSearchIndex = useCallback(() => {
+    if (searchRequested.current || isLocal || preset) return;
+    searchRequested.current = true;
+    fetchSearchIndex()
+      .then((items) => setBodyIndex(new Map(items.map((x) => [x.id, normalize(x.text)]))))
+      .catch(() => { searchRequested.current = false; });
+  }, [preset]);
 
   useEffect(() => {
     // Mode démo, ou catalogue déjà fourni par la page (1er chargement) : rien à télécharger.
@@ -88,9 +128,12 @@ export function CatalogProvider({ children, preset = null }) {
     const parentOf = new Map(state.categories.filter((c) => c.parent).map((c) => [c.id, c.parent]));
     return state.products.map((raw) => {
       const ids = new Set(raw.categories.flatMap((id) => [id, parentOf.get(id)]).filter(Boolean));
-      return { id: raw.id, index: indexProduct(raw, [...ids].flatMap((id) => catLabels.get(id) || [])) };
+      const index = indexProduct(raw, [...ids].flatMap((id) => catLabels.get(id) || []));
+      // Version « carte » : les textes longs viennent de l'index chargé à la demande.
+      if (raw.detail === false && bodyIndex?.has(raw.id)) index.body = bodyIndex.get(raw.id);
+      return { id: raw.id, index };
     });
-  }, [state.products, state.categories]);
+  }, [state.products, state.categories, bodyIndex]);
 
   const value = useMemo(() => {
     const byId = new Map(products.map((p) => [p.id, p]));
@@ -112,8 +155,19 @@ export function CatalogProvider({ children, preset = null }) {
       getCollection: (id) => collections.find((c) => c.id === id),
       retry,
       getProductById: (id) => byId.get(id),
+      /**
+       * Fiche complète (descriptions, ingrédients, galerie…) si elle est chargée, sinon la version carte.
+       * `loadProductDetail(id)` la télécharge.
+       */
+      getProductDetail: (id) => (details[id] ? localizeProduct(details[id], lang) : byId.get(id)),
+      loadProductDetail: loadDetail,
+      /** Échec du chargement de la fiche complète (réseau) : la page propose « Réessayer ». */
+      productDetailFailed: (id) => Boolean(detailErrors[id]),
       /** Produits correspondant à une recherche (FR ou AR), les plus pertinents d'abord. */
-      searchProducts: (query) => searchEntries(entries, query),
+      searchProducts: (query) => {
+        if (query && String(query).trim()) setTimeout(requestSearchIndex, 0);
+        return searchEntries(entries, query);
+      },
       categoryLabel: (id) => labels[id] || id,
       /** Catégorie principale d'une catégorie ou sous-catégorie (elle-même si principale). */
       topCategory: (id) => parentOf[id] || id,
@@ -123,7 +177,7 @@ export function CatalogProvider({ children, preset = null }) {
         return product.categories.some((c) => family.has(c));
       },
     };
-  }, [state, products, categories, filterGroups, collections, homeCollections, searchIndex, retry]);
+  }, [state, products, categories, filterGroups, collections, homeCollections, searchIndex, retry, details, detailErrors, lang, loadDetail, requestSearchIndex]);
 
   return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
 }

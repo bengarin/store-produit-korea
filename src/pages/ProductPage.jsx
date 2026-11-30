@@ -23,8 +23,13 @@ import { useI18n } from '../i18n/I18nContext.jsx';
 
 export default function ProductPage() {
   const { id } = useParams();
-  const { getProductById, categoryLabel, config } = useCatalog();
-  const product = getProductById(id);
+  const { getProductDetail, loadProductDetail, productDetailFailed, categoryLabel, config } = useCatalog();
+  // Fiche complète (jointe à la page par le serveur, ou chargée ici) ; version carte en attendant.
+  const product = getProductDetail(id);
+  const needsDetail = product?.detail === false;
+  useEffect(() => {
+    if (needsDetail) loadProductDetail(id);
+  }, [needsDetail, id, loadProductDetail]);
   // Avis de CE produit (approuvés) : résumé près du titre + section dédiée.
   const reviews = useProductReviews(product?.slug || id);
   const navigate = useNavigate();
@@ -53,6 +58,25 @@ export default function ProductPage() {
           <p>{t('pdp.notFoundText')}</p>
           <Link className="btn btn--primary" to="/produits">{t('pdp.seeProducts')}</Link>
         </main>
+      </>
+    );
+  }
+
+  // Version carte seulement (navigation depuis une liste) : on attend la fiche complète (quelques Ko).
+  if (needsDetail) {
+    const failed = productDetailFailed(id);
+    return (
+      <>
+        <Header />
+        {failed ? (
+          <main className="container empty-state" role="alert">
+            <h1>{t('catalog.errorTitle')}</h1>
+            <p>{t('catalog.errorText')}</p>
+            <button type="button" className="btn btn--primary" onClick={() => loadProductDetail(id)}>{t('common.retry')}</button>
+          </main>
+        ) : (
+          <main className="container"><div className="page-loading page-loading--inline" aria-label={t('common.loading')} /></main>
+        )}
       </>
     );
   }

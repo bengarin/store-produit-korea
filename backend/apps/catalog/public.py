@@ -6,6 +6,7 @@ Format PUBLIC d'un produit : identique à celui du catalogue local du front
 - le coût, le stock exact et les brouillons ne sont JAMAIS exposés
 """
 
+import re
 from decimal import Decimal
 
 from django.db.models import Avg, Count, Prefetch, Q
@@ -216,6 +217,39 @@ def product_payload(product: Product) -> dict:
     if arabic:
         payload["translations"] = {"ar": arabic}
     return payload
+
+
+# Données « carte » : ce qu'utilisent les listes, cartes, recherche par nom, filtres, tri et panier.
+# Le détail (descriptions, ingrédients, galerie, visuels marketing, SEO) n'est envoyé que pour la fiche ouverte.
+DETAIL_ONLY = ("summary", "descriptionHtml", "highlights", "ingredients", "usage", "benefits", "galleryImages",
+               "mainImage", "marketing", "seo")  # fmt: skip
+DETAIL_ONLY_AR = ("summary", "descriptionHtml", "ingredients", "usage", "benefits", "highlights", "seoTitle",
+                  "seoDescription")  # fmt: skip
+# Textes longs indexés par la recherche (chargés seulement quand le visiteur cherche).
+SEARCH_FIELDS = ("summary", "ingredients", "benefits", "usage", "descriptionHtml")
+
+
+def card_payload(full: dict) -> dict:
+    """Version allégée d'un `product_payload` (même format, champs de détail retirés)."""
+    card = {k: v for k, v in full.items() if k not in DETAIL_ONLY and k != "translations"}
+    ar = {k: v for k, v in ((full.get("translations") or {}).get("ar") or {}).items() if k not in DETAIL_ONLY_AR}
+    if ar:
+        card["translations"] = {"ar": ar}
+    card["detail"] = False  # la boutique sait qu'il faut charger la fiche complète
+    return card
+
+
+def search_payload(full: dict) -> dict:
+    """Mots des textes longs (FR + AR), sans doublons : index de recherche chargé à la demande."""
+    words: set[str] = set()
+    for source in (full, *(full.get("translations") or {}).values()):
+        for key in SEARCH_FIELDS:
+            value = source.get(key)
+            if isinstance(value, list):
+                value = " ".join(v if isinstance(v, str) else "" for v in value)
+            text = re.sub(r"<[^>]*>", " ", value or "").lower()
+            words.update(w for w in re.split(r"[^\w]+", text) if len(w) > 1)
+    return {"id": full["id"], "text": " ".join(sorted(words))}
 
 
 def arabic_payload(product: Product) -> dict:

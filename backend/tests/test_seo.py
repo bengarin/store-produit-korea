@@ -198,7 +198,7 @@ def test_contenu_html_et_donnees_de_demarrage(client, sellable, category):
     assert '<a href="/produits?categorie=hydratation">Hydratation</a>' in root  # liens vers les catégories
     data = json.loads(re.search(r'<script id="mpc-data" type="application/json">(.*?)</script>', html, re.S).group(1))
     assert set(data) == {"products", "categories", "filters", "collections", "config", "theme"}
-    assert data["products"] == client.get("/api/v1/store/products").json()["items"]
+    assert data["products"] == client.get("/api/v1/store/products?fields=card").json()["items"]
     assert data["categories"] == client.get("/api/v1/store/categories").json()["items"]
     assert data["config"] == client.get("/api/v1/store/config").json()
     assert "promoCodes" not in data["config"]  # jamais les codes promo
@@ -276,3 +276,33 @@ def test_sitemap_et_robots_bilingues(client, sellable):
     }
     robots = client.get("/robots.txt").content.decode()
     assert "Disallow: /ar/panier" in robots and "Disallow: /panier" in robots and "Disallow: /ar/admin" not in robots
+
+
+@pytest.mark.django_db
+def test_donnees_de_demarrage_allegees(client, sellable):
+    """Chaque page ne reçoit que la version « carte » des produits ; la fiche complète seulement sur sa page."""
+    a = sellable(slug="creme-a", stock=5)
+    b = sellable(slug="creme-b", stock=5)
+    Product.objects.filter(pk__in=[a.pk, b.pk]).update(
+        description_html="<p>Description longue</p>", ingredients=["Aloe vera"], description_html_ar="<p>وصف</p>",
+        display_name_ar="كريم",
+    )  # fmt: skip
+
+    def boot(url):
+        html = client.get(url).content.decode()
+        block = re.search(r'<script id="mpc-data" type="application/json">(.*?)</script>', html, re.S)
+        return json.loads(block.group(1))
+
+    heavy = {"descriptionHtml", "ingredients", "usage", "benefits", "summary", "galleryImages", "marketing", "seo"}
+    home = boot("/")
+    assert "product" not in home
+    for card in home["products"]:
+        assert card["detail"] is False and not heavy.intersection(card)
+        assert card["translations"]["ar"] == {"displayName": "كريم"}  # nom arabe gardé, textes longs retirés
+    page = boot("/produits/creme-a")
+    assert page["product"] == client.get("/api/v1/store/products/creme-a").json()  # fiche complète = API
+    assert page["product"]["ingredients"] == ["Aloe vera"] and "descriptionHtml" not in page["products"][0]
+    # Index de recherche à la demande : mots des textes longs FR + AR, sans HTML.
+    words = {x["id"]: x["text"] for x in client.get("/api/v1/store/products?fields=search").json()["items"]}
+    assert {"aloe", "vera", "description", "longue", "وصف"} <= set(words["creme-b"].split())
+    assert "<p>" not in words["creme-b"]

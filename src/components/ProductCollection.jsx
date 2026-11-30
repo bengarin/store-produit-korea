@@ -5,8 +5,13 @@ import ProductCarousel from './ProductCarousel.jsx';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { STORE_CONFIG } from '../config/store.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
+import { productStatus } from '../utils/variants.js';
 
-/** Collection de produits (carrousel) : tout le catalogue ou une catégorie. {nombre} = nombre de produits. */
+// Carrousel : seulement les produits disponibles en stock, au plus 12, dans l'ordre du catalogue.
+// Les produits en rupture restent accessibles par le lien « Voir tout ».
+export const CAROUSEL_LIMIT = 12;
+
+/** Collection de produits (carrousel) : tout le catalogue ou une catégorie. {nombre} = nombre total de produits. */
 export default function ProductCollection({ section }) {
   const { products, inCategory } = useCatalog();
   const { t, tc } = useI18n();
@@ -14,6 +19,7 @@ export default function ProductCollection({ section }) {
   const [eyebrow, heading, intro, viewAllLabel] = ['eyebrow', 'heading', 'intro', 'viewAllLabel'].map((k) => tc(section.settings[k]));
   const list = category ? products.filter((p) => inCategory(p, category)) : products;
   if (!list.length) return null;
+  const shown = list.filter((p) => productStatus(p) === 'available').slice(0, CAROUSEL_LIMIT);
   const titleId = `${section.id}-title`;
   return (
     <section className="home-section moment" id={section.id} aria-labelledby={titleId}>
@@ -30,9 +36,11 @@ export default function ProductCollection({ section }) {
             </Link>
           )}
         </Reveal>
-        <Reveal>
-          <ProductCarousel products={list} label={heading} />
-        </Reveal>
+        {shown.length > 0 && (
+          <Reveal>
+            <ProductCarousel products={shown} label={heading} />
+          </Reveal>
+        )}
         {STORE_CONFIG.showDemoNotices && <p className="demo-note">{t('demo.prices')}</p>}
       </div>
     </section>

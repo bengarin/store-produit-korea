@@ -476,7 +476,8 @@ html[dir="rtl"] .hero__controls { direction: rtl; }
 .carousel__slide { display: flex; min-width: 0; scroll-snap-align: start; }
 .carousel__slide > .product-card { width: 100%; }
 .carousel__arrow { display: none; }
-.carousel__dots { display: flex; justify-content: center; gap: 2px; }
+.carousel__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.carousel__count { text-align: center; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .carousel__dot { display: grid; place-items: center; width: 26px; height: 26px; }
 .carousel__dot::before { content: ''; width: 8px; height: 8px; border-radius: var(--r-pill); background: #d8ccbb; transition: width 0.3s var(--ease), background-color 0.3s; }
 .carousel__dot.is-active::before { width: 22px; background: var(--green); }

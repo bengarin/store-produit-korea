@@ -32,8 +32,17 @@ class PublicView(APIView):
 
 
 class PublicProductListView(PublicView):
+    """GET /products — complet par défaut ; `?fields=card` = version allégée des listes ;
+    `?fields=search` = mots des textes longs (index de recherche chargé à la demande)."""
+
     def get(self, request):
-        return Response({"items": [public.product_payload(p) for p in public.public_products_queryset()]})
+        items = [public.product_payload(p) for p in public.public_products_queryset()]
+        fields = request.query_params.get("fields")
+        if fields == "card":
+            items = [public.card_payload(p) for p in items]
+        elif fields == "search":
+            items = [public.search_payload(p) for p in items]
+        return Response({"items": items})
 
 
 class PublicProductDetailView(PublicView):
