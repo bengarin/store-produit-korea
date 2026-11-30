@@ -152,10 +152,15 @@ X_FRAME_OPTIONS = "DENY"
 
 # --- API (Django REST Framework) ----------------------------------------
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    # Session du navigateur (+ CSRF) en premier — un visiteur non connecté reçoit 403 comme avant —, puis clé
+    # d'accès de l'API « Contenu » (Claude Code, en-tête Bearer ; refus d'une clé : 401, voir api_tokens.py).
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
+        "apps.accounts.api_tokens.ApiTokenAuthentication",
+    ],
     # Par défaut TOUT est fermé : une vue publique doit le déclarer explicitement.
     "DEFAULT_PERMISSION_CLASSES": ["apps.core.permissions.IsStaffMember"],
-    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_RENDERER_CLASSES": ["apps.accounts.api_tokens.ContentApiJSONRenderer"],
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "EXCEPTION_HANDLER": "apps.core.exceptions.api_exception_handler",
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.StandardPagination",
@@ -163,10 +168,12 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
+        "apps.accounts.api_tokens.ApiTokenRateThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": env.str("THROTTLE_ANON", default="120/min"),
         "user": env.str("THROTTLE_USER", default="600/min"),
+        "api_token": env.str("THROTTLE_API_TOKEN", default="60/min"),
         "login": env.str("THROTTLE_LOGIN", default="10/min"),
         # Création de commande publique : par adresse IP (le serveur limite AUSSI par téléphone).
         "orders": env.str("THROTTLE_ORDERS", default="10/hour"),

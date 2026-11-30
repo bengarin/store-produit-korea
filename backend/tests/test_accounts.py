@@ -6,11 +6,15 @@ from apps.accounts.models import User
 from apps.accounts.roles import Role
 
 
-def test_la_migration_cree_exactement_les_5_roles():
+def test_les_migrations_creent_exactement_les_roles():
+    """5 rôles de l'équipe (0002) + le compte de service de l'API « Contenu » (0003)."""
     import importlib
 
-    migration = importlib.import_module("apps.accounts.migrations.0002_create_roles")
-    assert sorted(migration.ROLES) == sorted(Role.values) and len(Role.values) == 5
+    roles = [
+        *importlib.import_module("apps.accounts.migrations.0002_create_roles").ROLES,
+        *importlib.import_module("apps.accounts.migrations.0003_api_token").ROLES,
+    ]
+    assert sorted(roles) == sorted(Role.values) and len(Role.values) == 6
 
 
 @pytest.mark.django_db

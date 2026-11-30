@@ -31,6 +31,8 @@ const RULES = {
   editTheme: [OWNER, ADMIN, EDITOR],
   publishTheme: [OWNER, ADMIN],
   viewNewsletter: [OWNER, ADMIN],
+  // Clés d'accès de l'API « Contenu » (Claude Code) : Propriétaire uniquement.
+  manageApiTokens: [OWNER],
   // Blog : toute l'équipe lit ; écriture : + Éditeur ; suppression : Propriétaire, Admin.
   viewBlog: [OWNER, ADMIN, ORDERS, EDITOR, ANALYST],
   editBlog: [OWNER, ADMIN, EDITOR],

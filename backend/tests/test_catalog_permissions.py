@@ -1,4 +1,4 @@
-"""Matrice des 5 rôles (+ sans rôle) sur toutes les familles d'actions du catalogue."""
+"""Matrice des rôles (+ sans rôle) sur toutes les familles d'actions du catalogue."""
 
 import pytest
 
@@ -6,10 +6,11 @@ from apps.accounts.roles import Role
 from tests.conftest import upload
 
 OWN, A, M, E, N = Role.OWNER, Role.ADMIN, Role.ORDER_MANAGER, Role.CONTENT_EDITOR, Role.ANALYST
-READ = {OWN, A, M, E, N}
-WRITE = {OWN, A, E}
-DELETE = {OWN, A}
-CATEGORY = {OWN, A}  # menu Catégories : réservé aux administrateurs
+C = Role.CONTENT_MANAGER  # compte de service de l'API « Contenu » : tous les droits sur le contenu
+READ = {OWN, A, M, E, N, C}
+WRITE = {OWN, A, E, C}
+DELETE = {OWN, A, C}
+CATEGORY = {OWN, A, C}  # menu Catégories : administrateurs (+ API « Contenu »)
 
 
 def expected(role, allowed, ok):

@@ -4,6 +4,7 @@ import { admin, adminUrl } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { Button, ButtonLink, Card, ErrorState, Field, Notice, PageHeader, SkeletonRows } from '../components/ui.jsx';
 import AccountSecurity from '../components/AccountSecurity.jsx';
+import ApiTokensCard from '../components/ApiTokensCard.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 import { formatMoney } from '../format.js';
 import { useApi, useTitle } from '../hooks.js';
@@ -400,6 +401,7 @@ export default function SettingsPage() {
       {viewStore && <ShippingCard editable={editable} mode={data?.deliveryMode || 'zones'} />}
       {can(user, 'viewNewsletter') && <EmailCard />}
       {can(user, 'viewNewsletter') && <NewsletterCard />}
+      {can(user, 'manageApiTokens') && <ApiTokensCard />}
       <AccountSecurity />
       <PasswordCard />
     </div>

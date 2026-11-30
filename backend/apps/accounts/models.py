@@ -67,3 +67,34 @@ class User(AbstractBaseUser, PermissionsMixin):
         self.is_staff = role is not None or self.is_superuser
         self.save(update_fields=["is_staff", "updated_at"])
         self.__dict__.pop("_role_cache", None)
+
+
+class ApiToken(models.Model):
+    """
+    Clé d'accès de l'API « Contenu » (Claude Code). Le secret n'est JAMAIS enregistré : seulement son empreinte
+    SHA-256 (le secret est long et aléatoire). Affiché une seule fois à la création. Révocable, avec expiration.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.PROTECT, related_name="api_tokens", verbose_name="compte")
+    name = models.CharField("nom", max_length=80)
+    prefix = models.CharField("début de la clé (identifiant)", max_length=16, unique=True)
+    key_hash = models.CharField("empreinte SHA-256", max_length=64, unique=True)
+    created_at = models.DateTimeField("créée le", auto_now_add=True)
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name="créée par"
+    )
+    expires_at = models.DateTimeField("expire le")
+    last_used_at = models.DateTimeField("dernière utilisation", null=True, blank=True)
+    revoked_at = models.DateTimeField("révoquée le", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "clé d'accès API"
+        verbose_name_plural = "clés d'accès API"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.prefix}…)"
+
+    @property
+    def is_active(self) -> bool:
+        return self.revoked_at is None and self.expires_at > timezone.now()

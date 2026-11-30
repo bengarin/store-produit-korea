@@ -19,5 +19,6 @@ REST_FRAMEWORK = {
         "newsletter": "1000/min",
         "reviews": "1000/min",
         "product_reviews": "1000/min",
+        "api_token": "1000/min",
     },
 }

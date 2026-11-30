@@ -165,6 +165,10 @@ class AdminProductReviewSerializer(serializers.ModelSerializer):
         return " ".join(_clean_text(value).split())
 
     def get_order(self, obj):
+        # API « Contenu » (clé d'accès) : aucune donnée de commande, seulement « achat vérifié ».
+        request = self.context.get("request")
+        if request is not None and getattr(request.auth, "prefix", None):
+            return None
         return obj.order.number if obj.order_id else None
 
     def get_verifiedPurchase(self, obj):

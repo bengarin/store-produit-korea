@@ -12,9 +12,10 @@ Parcours du futur front admin :
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
+from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -22,8 +23,12 @@ from rest_framework.views import APIView
 
 from apps.audit.services import log_action
 from apps.core.exceptions import error_body
+from apps.core.permissions import HasRole
 
 from . import sessions
+from .api_tokens import create_token, revoke_token, token_payload
+from .models import ApiToken
+from .roles import Role
 from .serializers import LoginSerializer, PasswordChangeSerializer, user_payload
 
 INVALID_CREDENTIALS = "E-mail ou mot de passe incorrect."
@@ -117,3 +122,44 @@ class RevokeSessionsView(APIView):
             "auth.sessions_revoked", actor=request.user, target=request.user, request=request, changes={"count": count}
         )
         return Response({"revoked": count})
+
+
+# ============================== API « Contenu » : clés d'accès ==============================
+class ApiTokenCreateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=80, required=False, allow_blank=True, default="Claude Code")
+    days = serializers.IntegerField(min_value=1, max_value=365, required=False, default=90)
+
+
+class ApiTokenListView(APIView):
+    """
+    Réglages → Accès API (Propriétaire uniquement).
+    GET : clés (jamais le secret). POST {name, days} : crée une clé — le secret est renvoyé UNE SEULE FOIS.
+    """
+
+    permission_classes = [HasRole.of(Role.OWNER)]
+
+    def get(self, request):
+        tokens = ApiToken.objects.select_related("created_by")
+        return Response({"items": [token_payload(t) for t in tokens]})
+
+    def post(self, request):
+        data = ApiTokenCreateSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        token, raw = create_token(values["name"], days=values["days"], created_by=request.user)
+        log_action(
+            "api_token.create", actor=request.user, request=request, target=token,
+            changes={"name": token.name, "prefix": token.prefix, "expiresAt": token.expires_at.isoformat()},
+        )  # fmt: skip
+        return Response({**token_payload(token), "secret": raw}, status=201)
+
+
+class ApiTokenRevokeView(APIView):
+    permission_classes = [HasRole.of(Role.OWNER)]
+
+    def post(self, request, pk):
+        token = get_object_or_404(ApiToken, pk=pk)
+        if revoke_token(token):
+            log_action("api_token.revoke", actor=request.user, request=request, target=token,
+                       changes={"name": token.name, "prefix": token.prefix})  # fmt: skip
+        return Response(token_payload(token))

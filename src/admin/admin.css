@@ -906,3 +906,9 @@ textarea.adm-input { resize: vertical; min-height: 80px; }
 .adm-metafields__value { white-space: pre-line; max-width: 520px; overflow-wrap: anywhere; }
 .adm-metafields tr.is-muted td { opacity: .6; }
 .adm-shopify-data__title { font-size: 12px; color: var(--adm-muted); margin-bottom: 6px; }
+
+/* Réglages → Accès API (Claude Code) */
+.adm-api-secret code { display: block; padding: 8px 10px; border-radius: 8px; background: #fff; border: 1px solid #e6dccd; font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.adm-api-tokens { list-style: none; margin: 12px 0; padding: 0; border: 1px solid #e6dccd; border-radius: 10px; }
+.adm-api-tokens li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-top: 1px solid #efe8dc; }
+.adm-api-tokens li:first-child { border-top: 0; }

@@ -79,9 +79,14 @@ def api_exception_handler(exc, context):
     custom_message = None
     if response.status_code == 409:  # Conflict : le message métier est utile tel quel
         custom_message = str(exc.detail)
+    if getattr(exc, "keep_message", False):  # ex. clé d'API expirée / révoquée : message utile tel quel
+        custom_message = str(exc.detail)
     if isinstance(exc, exceptions.Throttled) and exc.wait:
         custom_message = f"Trop de requêtes. Réessayez dans {int(exc.wait) + 1} s."
     response.data = error_body(code, custom_message)
+    if getattr(exc, "force_status", None):  # clé d'API refusée : 401 et méthode attendue
+        response.status_code = exc.force_status
+        response["WWW-Authenticate"] = 'Bearer realm="api"'
     if getattr(exc, "problems", None):  # ex. articles en rupture : détail exploitable par le front
         response.data["error"]["items"] = exc.problems
     return response

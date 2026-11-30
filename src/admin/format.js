@@ -96,6 +96,7 @@ export const ROLE_LABELS = {
   order_manager: 'Gestionnaire de commandes',
   content_editor: 'Éditeur de contenu',
   analyst: 'Analyste',
+  content_manager: 'Gestionnaire de contenu (API)',
 };
 
 export const MOVEMENT_REASONS = {

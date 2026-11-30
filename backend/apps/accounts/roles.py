@@ -1,6 +1,7 @@
 """
-Les 5 rôles de l'équipe (docs/ARCHITECTURE.md §6.2). Chaque rôle = un groupe Django
-(créé par la migration 0002). Un utilisateur a UN seul rôle.
+Rôles (docs/ARCHITECTURE.md §6.2) : 5 rôles de l'équipe + le compte de service de l'API « Contenu ».
+Chaque rôle = un groupe Django (migrations 0002 et 0003).
+Un utilisateur a UN seul rôle.
 """
 
 from django.db import models
@@ -12,6 +13,9 @@ class Role(models.TextChoices):
     ORDER_MANAGER = "order_manager", "Gestionnaire de commandes"
     CONTENT_EDITOR = "content_editor", "Éditeur de contenu"
     ANALYST = "analyst", "Analyste (lecture seule)"
+    # Compte de service de l'API « Contenu » (Claude) : tout le contenu (catalogue, traductions, blog, thème,
+    # médias, avis), rien d'autre (commandes, clients, réglages, comptes). Aucun mot de passe : clé d'accès seulement.
+    CONTENT_MANAGER = "content_manager", "Gestionnaire de contenu (API)"
 
 
 ROLE_VALUES = frozenset(Role.values)
