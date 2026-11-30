@@ -15,6 +15,8 @@ CATALOG_PERMISSION = ReadWriteRoles.of(read=ALL_ROLES, write=CATALOG_WRITE, dele
 # création / modification / ordre / masquage / suppression par Propriétaire et Admin uniquement.
 CATEGORY_WRITE = frozenset({Role.OWNER, Role.ADMIN})
 CATEGORY_PERMISSION = ReadWriteRoles.of(read=ALL_ROLES, write=CATEGORY_WRITE, delete=CATEGORY_WRITE)
+# Import Shopify (bouton de la page Produits) : crée des produits et des catégories masquées → Propriétaire, Admin.
+SHOPIFY_IMPORT_PERMISSION = ReadWriteRoles.of(read=CATEGORY_WRITE, write=CATEGORY_WRITE)
 
 # --- Phase 2 -------------------------------------------------------------
 _OPS_READ = frozenset({Role.OWNER, Role.ADMIN, Role.ORDER_MANAGER, Role.ANALYST})

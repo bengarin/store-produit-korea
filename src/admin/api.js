@@ -43,10 +43,10 @@ export function adminUrl(path, params = {}) {
   return url.toString();
 }
 
-export async function adminRequest(path, { method = 'GET', body, params, signal, formData } = {}) {
+export async function adminRequest(path, { method = 'GET', body, params, signal, formData, timeout = API_TIMEOUT_MS } = {}) {
   if (!ADMIN_API_READY) throw new AdminApiError('API d’administration non configurée.', { code: 'not_configured' });
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeout);
   signal?.addEventListener('abort', () => controller.abort(), { once: true });
   const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(method);
   try {
@@ -85,7 +85,7 @@ export async function adminRequest(path, { method = 'GET', body, params, signal,
 
 export const admin = {
   get: (path, params, opts) => adminRequest(path, { ...opts, params }),
-  post: (path, body) => adminRequest(path, { method: 'POST', body: body ?? {} }),
+  post: (path, body, opts) => adminRequest(path, { ...opts, method: 'POST', body: body ?? {} }),
   patch: (path, body) => adminRequest(path, { method: 'PATCH', body }),
   put: (path, body) => adminRequest(path, { method: 'PUT', body }),
   del: (path) => adminRequest(path, { method: 'DELETE' }),

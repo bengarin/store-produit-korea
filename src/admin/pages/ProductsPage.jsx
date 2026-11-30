@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Archive, Copy, Eye, Package, Pencil, Plus, RotateCcw, Timer, TimerOff, Trash2, Undo2, X, Zap } from 'lucide-react';
+import { Archive, CloudDownload, Copy, Eye, Package, Pencil, Plus, RotateCcw, Timer, TimerOff, Trash2, Undo2, X, Zap } from 'lucide-react';
 import { admin } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import RowMenu from '../components/RowMenu.jsx';
+import ShopifyImportDialog from '../components/ShopifyImportDialog.jsx';
 import SearchBox from '../components/SearchBox.jsx';
 import { Badge, Button, ButtonLink, Card, EmptyState, ErrorState, PageHeader, Pagination, SkeletonRows } from '../components/ui.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
@@ -45,6 +46,8 @@ export default function ProductsPage() {
   const [confirm, setConfirm] = useState(null); // { product, action }
   const edit = can(user, 'editProducts');
   const remove = can(user, 'deleteProducts');
+  const importShopify = can(user, 'importShopify');
+  const [shopifyOpen, setShopifyOpen] = useState(false);
   // Sélection pour les actions groupées (page affichée seulement) ; vidée quand la liste change.
   const [selected, setSelected] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(null);
@@ -98,7 +101,13 @@ export default function ProductsPage() {
   return (
     <div className="adm-page">
       <PageHeader title="Produits" subtitle="Catalogue de la boutique : brouillons, produits en ligne et archives."
-        actions={edit && <ButtonLink to="/admin/products/new" variant="primary" icon={Plus}>Nouveau produit</ButtonLink>} />
+        actions={(importShopify || edit) && (
+          <>
+            {importShopify && <Button variant="secondary" icon={CloudDownload} onClick={() => setShopifyOpen(true)}>Importer depuis Shopify</Button>}
+            {edit && <ButtonLink to="/admin/products/new" variant="primary" icon={Plus}>Nouveau produit</ButtonLink>}
+          </>
+        )} />
+      {importShopify && <ShopifyImportDialog open={shopifyOpen} onClose={() => setShopifyOpen(false)} onImported={reload} />}
 
       <div className="adm-filters">
         <SearchBox value={f.search} onChange={(search) => setF({ search })} placeholder="Nom, fournisseur, SKU, code-barres ou référence" />

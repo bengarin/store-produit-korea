@@ -51,3 +51,20 @@ $env:SHOPIFY_STORE_DOMAIN="ma-boutique.myshopify.com"
 $env:SHOPIFY_ADMIN_TOKEN="(jeton, à ne jamais partager)"
 python manage.py import_shopify --source shopify --export export_du_jour.json --rendre-visibles utiles --report apercu.md
 ```
+
+## Bouton « Importer depuis Shopify » (Administration → Produits)
+
+Réservé au Propriétaire et aux Administrateurs. **Ajout seulement** : un produit déjà présent dans Jodhur (même
+identifiant Shopify, même identifiant URL ou même nom) est ignoré — jamais modifié, remplacé ni supprimé.
+
+- Récupère **tous** les produits Shopify (actifs, brouillons, archivés), leurs variantes, metafields et **toutes
+  leurs images** (téléchargées dans `MEDIA_ROOT`, rattachées au produit dans l'ordre Shopify).
+- Actif dans Shopify → mis en ligne s'il est complet, sinon brouillon ; brouillon / archivé dans Shopify → brouillon.
+- Import par lots de 2 produits : on peut l'arrêter et le reprendre ; le relancer n'ajoute que les nouveaux produits.
+
+À configurer une fois sur le serveur (variables d'environnement, puis redémarrage) :
+```
+SHOPIFY_STORE_DOMAIN=ma-boutique.myshopify.com
+SHOPIFY_ADMIN_TOKEN=(jeton d'une application personnalisée Shopify, droit read_products uniquement — à ne jamais partager)
+SHOPIFY_API_VERSION=2026-01   # facultatif
+```

@@ -20,6 +20,8 @@ const RULES = {
   viewProducts: [OWNER, ADMIN, ORDERS, EDITOR, ANALYST],
   editProducts: [OWNER, ADMIN, EDITOR],
   deleteProducts: [OWNER, ADMIN],
+  // Bouton « Importer depuis Shopify » (crée des produits et des catégories masquées).
+  importShopify: [OWNER, ADMIN],
   // Menu « Catégories » de la boutique : réservé aux administrateurs.
   manageCategories: [OWNER, ADMIN],
   // Filtres de la page produits (groupes et valeurs) : administrateurs ; cocher les valeurs d'un produit : editProducts.

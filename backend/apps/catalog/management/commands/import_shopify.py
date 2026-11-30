@@ -170,6 +170,9 @@ def download(url: str, attempts: int = 3, timeout: int = 30) -> bytes:
 
 class Command(BaseCommand):
     help = "Import complet des produits actifs Shopify (aperçu par défaut ; --appliquer pour écrire)."
+    # Téléchargement des images : le bouton de l'administration réduit ces valeurs (requête web limitée).
+    download_timeout = 30
+    download_attempts = 3
 
     def add_arguments(self, parser):
         parser.add_argument("--appliquer", action="store_true", help="Écrit en base. Sans cette option : aperçu.")
@@ -206,30 +209,10 @@ class Command(BaseCommand):
         products = [src.normalize(n) for n in nodes]
         if not products:
             raise CommandError("Aucun produit actif dans la source.")
-        self.previous = self._load_previous(opts["base_precedente"])
-
-        by_name = {}
-        for c in Collection.objects.all():
-            by_name.setdefault(_norm(c.name), []).append(c)
-        self.collections = by_name
-        self.new_categories, self.new_categories_report = [], []
-        if opts["nouvelles_categories"] and Path(opts["nouvelles_categories"]).is_file():
-            self.new_categories = self._load_new_categories(Path(opts["nouvelles_categories"]))
-        cats = {}
-        for c in [*Category.objects.select_related("parent"), *self.new_categories]:
-            cats.setdefault(_norm(c.name), []).append(c)
-        self.categories = cats
-        self.by_slug = {c.slug: c for c in [*Category.objects.select_related("parent"), *self.new_categories]}
+        self.prepare(opts, products)
         if opts["modele_correspondances"]:
             self._write_mapping_template(Path(opts["modele_correspondances"]), products)
             return
-        self.mapping, self.mapping_path = {}, ""
-        if opts["correspondances"] and Path(opts["correspondances"]).is_file():
-            self.mapping = self._load_mapping(Path(opts["correspondances"]), products)
-            self.mapping_path = opts["correspondances"]
-        self.per_product, self.per_product_skipped = {}, 0
-        if opts["categories_produits"] and Path(opts["categories_produits"]).is_file():
-            self.per_product = self._load_per_product(Path(opts["categories_produits"]), products)
 
         rows = [self._plan(p) for p in products]
         self._flag_ambiguities(products, rows)
@@ -249,6 +232,32 @@ class Command(BaseCommand):
         counts = Counter(r["result"] for r in rows)
         mode = "IMPORT APPLIQUÉ" if self.apply else "APERÇU (aucune écriture)"
         self.stdout.write(f"{mode} — " + ", ".join(f"{k} : {v}" for k, v in sorted(counts.items())))
+
+    def prepare(self, opts, products):
+        """
+        État commun à la commande et au bouton de l'administration : dernier import, collections, catégories
+        (existantes + proposées), tableaux de correspondances. `products` = produits Shopify normalisés traités.
+        """
+        self.previous = self._load_previous(opts["base_precedente"])
+        by_name = {}
+        for c in Collection.objects.all():
+            by_name.setdefault(_norm(c.name), []).append(c)
+        self.collections = by_name
+        self.new_categories, self.new_categories_report = [], []
+        if opts["nouvelles_categories"] and Path(opts["nouvelles_categories"]).is_file():
+            self.new_categories = self._load_new_categories(Path(opts["nouvelles_categories"]))
+        cats = {}
+        for c in [*Category.objects.select_related("parent"), *self.new_categories]:
+            cats.setdefault(_norm(c.name), []).append(c)
+        self.categories = cats
+        self.by_slug = {c.slug: c for c in [*Category.objects.select_related("parent"), *self.new_categories]}
+        self.mapping, self.mapping_path = {}, ""
+        if opts["correspondances"] and Path(opts["correspondances"]).is_file():
+            self.mapping = self._load_mapping(Path(opts["correspondances"]), products)
+            self.mapping_path = opts["correspondances"]
+        self.per_product, self.per_product_skipped = {}, 0
+        if opts["categories_produits"] and Path(opts["categories_produits"]).is_file():
+            self.per_product = self._load_per_product(Path(opts["categories_produits"]), products)
 
     def _read_source(self, opts):
         if opts["source"] == "shopify":
@@ -879,7 +888,7 @@ class Command(BaseCommand):
         assets, failures = {}, []
         for img in row["images"]["download"]:
             try:
-                data = download(img["url"])
+                data = download(img["url"], attempts=self.download_attempts, timeout=self.download_timeout)
                 name = f"shopify-{row['handle']}-{img['position'] + 1}.img"
                 asset, _created = create_from_upload(
                     ContentFile(data, name=name), alt=(img["alt"] or row["title"])[:255]
@@ -1100,6 +1109,10 @@ class Command(BaseCommand):
         row["blocked"] = [next((d for d in predicted if d.startswith(e.rstrip("."))), e) for e in errors]
         if product.status == Product.Status.ACTIVE:
             row["status_after"] = "actif"
+            return
+        if row.get("keep_draft"):  # brouillon ou archivé dans Shopify : jamais mis en ligne par l'import
+            row["status_after"] = "brouillon"
+            row["result"] = "créé brouillon (non actif dans Shopify)"
             return
         if product.status == Product.Status.ARCHIVED or (
             row["action"] != CREATED and self._history(product)["manual_status"]
