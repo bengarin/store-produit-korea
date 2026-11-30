@@ -1490,3 +1490,78 @@ html[lang="ar"] .collection-hero__text .section-title { line-height: 1.25; }
 /* Fiche produit : pays de fabrication et liste d'ingrédients non renseignée. */
 .pdp__origin { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .pdp-desc__missing { font-size: 14px; line-height: 1.6; color: var(--muted); font-style: italic; }
+
+/* =====================================================================================================
+   Page catalogue (aperçu, page /produits uniquement : classe .products-page--catalog)
+   En-tête (fond uni) + fil d'Ariane, colonne de filtres collante, barre d'outils en carte, cartes alignées.
+   Couleurs et polices inchangées (variables du thème). Sens de lecture : propriétés logiques (FR / AR).
+   ===================================================================================================== */
+/* Bandeau de la page « Nos produits » (seule page à l'utiliser) : papier crème, motif géométrique à gauche
+   (~12 % de la largeur) et feuillage à droite (~17 %). Le texte reste dans la zone unie centrale : marges
+   physiques (gauche / droite) identiques en FR et en AR, pour ne jamais passer sur les motifs. */
+.catalog-hero {
+  display: grid; gap: 6px; justify-items: start; align-content: center; text-align: start;
+  margin-bottom: var(--s-6); padding: 22px 20px 24px; overflow: hidden;
+  border: 1px solid #ecdfcb; border-radius: 20px;
+  background: #faecd9 url('../assets/backgrounds/catalog-hero.webp') center / cover no-repeat;
+}
+.catalog-hero__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 13px; color: var(--text-2); }
+.catalog-hero__crumbs a { color: inherit; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color 0.2s; }
+.catalog-hero__crumbs a:hover, .catalog-hero__crumbs a:focus-visible { text-decoration-color: currentColor; }
+.catalog-hero__crumbs [aria-current] { color: var(--green-deep); font-weight: 600; }
+.catalog-hero__sep { opacity: 0.45; }
+.catalog-hero .eyebrow { margin: 0; }
+.catalog-hero__title { font-size: calc(clamp(34px, 8.5vw, 54px) * var(--heading-scale, 1)); line-height: 1.05; overflow-wrap: anywhere; }
+.catalog-hero__intro { max-width: 540px; margin: 4px 0 0; }
+
+.products-page--catalog .collection__toolbar {
+  margin-bottom: var(--s-4); padding: 10px 12px 10px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--shadow-sm);
+}
+html[dir="rtl"] .products-page--catalog .collection__toolbar { padding: 10px 14px 10px 12px; }
+.products-page--catalog .collection__count { font-size: 15px; }
+.products-page--catalog .collection__chips { margin-bottom: var(--s-4); }
+/* Cartes : noms sur 2 lignes maximum → prix et boutons alignés d'une carte à l'autre */
+.products-page--catalog .product-card__name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.products-page--catalog .product-card__badge { max-width: calc(100% - 72px); }
+
+/* Mobile : moins de vide en haut ; barre d'outils compacte = « Filtre » + tri sur une ligne, nombre en dessous */
+@media (max-width: 699px) {
+  .container.products-page.products-page--catalog { padding-top: var(--s-4); }
+  /* Version mobile de l'image (format 1,6:1) : motif à gauche (~15 %), feuillage à droite (~20 %).
+     Le bandeau garde ce format pour montrer toute l'image ; texte dans la zone unie entre les deux. */
+  .catalog-hero {
+    margin-bottom: var(--s-4); aspect-ratio: 1.6 / 1; padding: 16px 22% 16px 17%; gap: 4px;
+    background-image: url('../assets/backgrounds/catalog-hero-mobile.webp');
+  }
+  .catalog-hero .eyebrow { font-size: 10.5px; letter-spacing: 0.16em; }
+  .catalog-hero__title { font-size: calc(clamp(26px, 7.4vw, 34px) * var(--heading-scale, 1)); }
+  .catalog-hero__crumbs { margin-bottom: 6px; }
+  .catalog-hero__intro { font-size: 13.5px; line-height: 1.45; }
+  .products-page--catalog .collection__toolbar {
+    display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 8px 12px;
+    padding: 0; background: none; border: 0; box-shadow: none;
+  }
+  html[dir="rtl"] .products-page--catalog .collection__toolbar { padding: 0; }
+  .products-page--catalog .collection__count { grid-column: 1 / -1; order: 3; margin: 0; font-size: 14px; }
+  .products-page--catalog .collection__sort span { display: none; }
+}
+@media (min-width: 700px) {
+  .catalog-hero {
+    min-height: 210px; padding: 34px 20% 36px 16%;
+  }
+}
+@media (min-width: 1000px) {
+  .container.products-page.products-page--catalog { padding-top: var(--s-6); }
+  .products-page--catalog .catalog-hero { margin-bottom: var(--s-8); }
+  .products-page--catalog .collection { grid-template-columns: 264px minmax(0, 1fr); gap: var(--s-8); }
+  /* Filtres collés sous l'en-tête pendant le défilement ; défilement interne si la liste dépasse l'écran */
+  .products-page--catalog .collection__sidebar {
+    position: sticky; top: calc(var(--header-h, 72px) + 20px);
+    max-height: calc(100vh - var(--header-h, 72px) - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    box-shadow: none;
+  }
+  .products-page--catalog .collection__sidebar-head { position: sticky; top: 0; z-index: 1; background: var(--surface); }
+  .products-page--catalog .collection__toolbar { min-height: 60px; padding-block: 8px; border-bottom: 1px solid var(--border); }
+  .products-page--catalog .collection .product-grid { gap: 24px; }
+}

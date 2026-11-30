@@ -145,8 +145,10 @@ export default function ProductsPage() {
   return (
     <>
       <Header />
-      <main className="container section products-page">
-        {collection ? <CollectionHero collection={collection} /> : (
+      <main className={`container section products-page${!collection && !curated ? ' products-page--catalog' : ''}`}>
+        {collection ? <CollectionHero collection={collection} /> : !curated ? (
+          <CatalogHero query={query} categoryLabel={chips.find((c) => c.key === 'cat')?.label} total={products.length} />
+        ) : (
         <header className="section-head">
           <p className="eyebrow">{query ? t('search.eyebrow') : onlyFavorites ? t('products.eyebrowFavorites') : ingredient ? t('products.eyebrowIngredient') : t('products.eyebrow')}</p>
           <h1 className="section-title">{query ? t('search.title', { query }) : onlyFavorites ? t('products.titleFavorites') : ingredient ? tc(ingredient.productsTitle) : t('products.title')}</h1>
@@ -240,6 +242,36 @@ function CuratedList({ items, onlyFavorites }) {
 }
 
 /** En-tête d'une collection : nom, description (FR / AR) et image, dans le style des pages de la boutique. */
+/**
+ * Bandeau de la page « Nos produits » (image de fond propre à cette page) : fil d'Ariane, titre = catégorie choisie
+ * (sinon « Nos produits »), nombre de produits. Texte aligné au début de ligne (gauche en FR, droite en AR).
+ */
+function CatalogHero({ query, categoryLabel, total }) {
+  const { t } = useI18n();
+  const current = query ? t('search.title', { query }) : categoryLabel || t('products.title');
+  return (
+    <header className="catalog-hero">
+      <nav className="catalog-hero__crumbs" aria-label={t('catalog.breadcrumb')}>
+        <Link to="/">{t('nav.home')}</Link>
+        <span className="catalog-hero__sep" aria-hidden="true">/</span>
+        {categoryLabel || query ? <Link to="/produits">{t('nav.shop')}</Link> : <span aria-current="page">{t('nav.shop')}</span>}
+        {(categoryLabel || query) && (
+          <>
+            <span className="catalog-hero__sep" aria-hidden="true">/</span>
+            <span aria-current="page"><bdi>{categoryLabel || `« ${query} »`}</bdi></span>
+          </>
+        )}
+      </nav>
+      <p className="eyebrow">{query ? t('search.eyebrow') : t('products.eyebrow')}</p>
+      <h1 className="section-title catalog-hero__title"><bdi>{current}</bdi></h1>
+      {/* Catégorie choisie : le nombre de produits est déjà dans la barre d'outils (pas de doublon). */}
+      {!categoryLabel && (
+        <p className="section-intro catalog-hero__intro">{query ? t('search.intro') : t('products.intro', { count: total })}</p>
+      )}
+    </header>
+  );
+}
+
 function CollectionHero({ collection }) {
   const { t } = useI18n();
   return (
