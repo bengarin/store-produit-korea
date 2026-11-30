@@ -462,6 +462,19 @@ html[dir="rtl"] .hero__controls { direction: rtl; }
 @media (hover: none) {
   .product-card__hover { display: none; }
 }
+/* Grille du catalogue (aperçu) : cadre carré comme les photos (131/132 carrées), photo entière sans marge,
+   couleurs d'origine (sans fondu sur le crème) ; photo non carrée : entière et centrée sur fond crème. */
+.product-grid--catalog .product-card__media { position: relative; }
+.product-grid.product-grid--catalog .product-card__media .product-image { aspect-ratio: 1 / 1; }
+.product-grid--catalog .product-card__media .product-image--contain img { padding: 0; mix-blend-mode: normal; }
+/* 2e photo superposée, révélée en fondu au survol (souris uniquement) ; ne capte jamais le clic */
+.product-grid--catalog .product-card__hover { position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s var(--ease); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .product-grid--catalog .product-card:hover .product-card__hover { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-grid--catalog .product-card__hover { transition: none; }
+}
 .product-card--scene .product-card__actions { grid-template-columns: minmax(0, 1fr); }
 .product-card--scene .product-card__body { padding: 16px 18px 18px; }
 .product-card--scene .product-card__price { padding-top: 10px; margin-bottom: 14px; }

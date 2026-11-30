@@ -201,7 +201,7 @@ export default function ProductsPage() {
                 <li><button type="button" className="filter-clear" onClick={clearAll}>{t('price.clearAll')}</button></li>
               </ul>
             )}
-            <ProductGrid items={visible} showCount={false} emptyText={empty}
+            <ProductGrid items={visible} catalog showCount={false} emptyText={empty}
               emptyAction={chips.length > 0 && <button type="button" className="btn btn--outline" onClick={clearAll}>{t('price.clearAll')}</button>} />
           </div>
         </div>

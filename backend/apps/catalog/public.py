@@ -235,6 +235,9 @@ def card_payload(full: dict) -> dict:
     ar = {k: v for k, v in ((full.get("translations") or {}).get("ar") or {}).items() if k not in DETAIL_ONLY_AR}
     if ar:
         card["translations"] = {"ar": ar}
+    gallery = full.get("galleryImages") or []
+    if len(gallery) > 1:
+        card["secondImage"] = gallery[1]  # 2e photo du produit : survol des cartes du catalogue
     card["detail"] = False  # la boutique sait qu'il faut charger la fiche complète
     return card
 

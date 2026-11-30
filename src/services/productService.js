@@ -68,6 +68,8 @@ export function normalizeProduct(raw, images = {}) {
     image: images.image || main,
     sceneImage: images.sceneImage || main,
     hoverImage: images.hoverImage || null,
+    // 2e photo de la galerie (survol des cartes du catalogue) ; version « carte » : fournie à part par l'API.
+    secondImage: images.secondImage || gallery[1] || null,
     // Contenus traduits saisis dans l'administration (mode API) : { ar: { displayName, summary, … } }.
     translations: raw.translations || {},
     // Visuels marketing (colonne de droite de la fiche), distincts des photos du produit.

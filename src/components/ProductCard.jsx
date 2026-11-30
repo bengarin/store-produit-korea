@@ -9,7 +9,8 @@ import { compareAtPrice, hasChoice, productStatus } from '../utils/variants.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
 // `linked` : toute la carte mène à la fiche (le nom du produit couvre la carte ; favoris et panier restent au-dessus).
-function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, animate = true, variant = 'default', linked = false }) {
+// `hoverSwap` : au survol (souris uniquement), 2e photo du même produit en fondu ; sur écran tactile, photo principale.
+function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, animate = true, variant = 'default', linked = false, hoverSwap = false }) {
   const { categoryLabel, topCategory } = useCatalog();
   const { t, tc, autoDir } = useI18n();
   const scene = variant === 'scene';
@@ -25,6 +26,9 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
   const compare = compareAtPrice(product, null);
   const statusLabel = canBuy ? '' : t(`status.${status}`);
   const name = product.displayName;
+  const mainImage = scene ? product.image : product.cardImage;
+  const second = hoverSwap && !scene ? (product.hoverImage || product.secondImage) : null;
+  const swap = second && second.src !== mainImage?.src ? second : null;
 
   const handleAdd = () => {
     if (onAdd(product) === false) return; // fiche ouverte pour choisir une option, ou produit indisponible
@@ -49,10 +53,11 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
       </button>
       <span className="product-card__badge"><Leaf size={13} aria-hidden="true" />{[...new Set(product.categories.map(topCategory))].map((c) => tc(categoryLabel(c))).join(' · ')}</span>
       <Link to={url} className="product-card__media" tabIndex={-1} aria-hidden="true">
-        <ProductImage image={scene ? product.image : product.cardImage} />
+        <ProductImage image={mainImage} />
         {scene && product.hoverImage && (
           <ProductImage image={product.hoverImage} className="product-card__hover" />
         )}
+        {swap && <ProductImage image={swap} className="product-card__hover" />}
       </Link>
       <div className="product-card__body">
         <h3 className="product-card__name">
