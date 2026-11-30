@@ -468,6 +468,10 @@ html[dir="rtl"] .hero__controls { direction: rtl; }
 
 /* Produits du moment : carrousel */
 .moment { background: var(--bg); }
+/* Carrousel suivi d'une section au même fond (Routine) : les deux marges s'additionnaient (jusqu'à 177 px). */
+.moment + .ritual { padding-top: calc(16px * var(--space-scale, 1)); }
+@media (min-width: 700px) { .moment + .ritual { padding-top: calc(24px * var(--space-scale, 1)); } }
+@media (min-width: 1000px) { .moment + .ritual { padding-top: calc(32px * var(--space-scale, 1)); } }
 .section-head--split .text-arrow { margin-top: var(--s-1); }
 .carousel { position: relative; }
 .carousel__track { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: var(--s-4); margin-inline: calc(var(--gutter) * -1); padding: 8px var(--gutter) 22px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
