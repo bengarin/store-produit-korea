@@ -4,6 +4,7 @@ import ProductCard from './ProductCard.jsx';
 import { useCatalog } from '../context/CatalogContext.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import useQuickAdd from '../hooks/useQuickAdd.js';
+import useDragScroll from '../hooks/useDragScroll.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 import { relatedProducts } from '../utils/related.js';
 
@@ -13,7 +14,8 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
  * « Vous aimerez aussi » : jusqu'à 8 autres produits réels du catalogue, en cartes épurées (photo carrée, puis nom et
  * prix dans un bloc clair ; toute la carte mène à la fiche), dans un carrousel qui défile horizontalement :
  * 4 cartes visibles sur ordinateur, 3 sur tablette, 2 et un bout de la suivante sur mobile (glisser au doigt).
- * Flèches ‹ › posées sur les photos (ordinateur et tablette), masquées quand on est au début / à la fin.
+ * Flèches ‹ › discrètes posées sur les photos (ordinateur et tablette), masquées au début / à la fin ;
+ * la rangée se glisse aussi à la souris (ordinateur) ou au doigt (mobile). Barre de défilement cachée.
  */
 export default function RelatedProducts({ product }) {
   const { products } = useCatalog();
@@ -24,6 +26,7 @@ export default function RelatedProducts({ product }) {
   const track = useRef(null);
   const frame = useRef(0);
   const [edges, setEdges] = useState({ atStart: true, atEnd: true, cardW: 0 });
+  useDragScroll(track, [list.length]);
 
   const measure = useCallback(() => {
     const el = track.current;
@@ -70,7 +73,7 @@ export default function RelatedProducts({ product }) {
           style={edges.cardW ? { '--card-w': `${edges.cardW}px` } : undefined}>
           {!edges.atStart && (
             <button type="button" className="related__arrow related__arrow--prev" onClick={() => step(-1)} aria-label={t('carousel.prev')}>
-              <ChevronLeft size={22} strokeWidth={1.8} />
+              <ChevronLeft size={20} strokeWidth={1.8} />
             </button>
           )}
           <div className="related__track" ref={track} onScroll={onScroll} tabIndex={0}>
@@ -83,7 +86,7 @@ export default function RelatedProducts({ product }) {
           </div>
           {!edges.atEnd && (
             <button type="button" className="related__arrow related__arrow--next" onClick={() => step(1)} aria-label={t('carousel.next')}>
-              <ChevronRight size={22} strokeWidth={1.8} />
+              <ChevronRight size={20} strokeWidth={1.8} />
             </button>
           )}
         </div>

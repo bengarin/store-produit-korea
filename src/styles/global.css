@@ -1635,6 +1635,8 @@ html[lang="ar"] .product-card--catalog .product-card__price { font-family: var(-
   display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 10px) / 2.25); gap: 10px;
   margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
   overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  /* Marge haute/basse compensée : l'ombre de survol n'est pas coupée par la rangée défilante */
+  padding-block: 8px 30px; margin-block: -8px -30px;
 }
 .related__track::-webkit-scrollbar { display: none; }
 .related__track:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
@@ -1643,24 +1645,44 @@ html[lang="ar"] .product-card--catalog .product-card__price { font-family: var(-
 .related__arrow { display: none; }
 @media (min-width: 700px) {
   .related__track { grid-auto-columns: calc((100% - 20px) / 3); margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
-  /* Flèches rondes posées sur les photos, au milieu de leur hauteur (photo carrée = largeur de la carte) */
+  /* Flèches discrètes posées sur les photos, au milieu de leur hauteur (photo carrée = largeur de la carte) */
   .related__arrow {
-    position: absolute; z-index: 3; top: calc(var(--card-w, 280px) / 2 - 24px); display: grid; place-items: center;
-    width: 48px; height: 48px; border-radius: 50%; border: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-    transition: transform 0.15s var(--ease), background-color 0.2s;
+    position: absolute; z-index: 3; top: calc(var(--card-w, 280px) / 2 - 20px); display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.06);
+    background: rgba(255, 255, 255, 0.82); color: #1d1d1b; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: opacity 0.25s var(--ease), transform 0.2s var(--ease), background-color 0.2s;
   }
+  .related__arrow:hover { background: #fff; transform: scale(1.06); }
   .related__arrow:active { transform: scale(0.94); }
   .related__arrow:focus-visible { outline: 2px solid var(--sage); outline-offset: 2px; }
-  .related__arrow--prev { left: 24px; background: #fff; color: #1d1d1b; }
-  .related__arrow--prev:hover { background: #f2f2f0; }
-  .related__arrow--next { right: 24px; background: var(--green); color: #fff; }
-  .related__arrow--next:hover { background: var(--green-deep); }
-  [dir="rtl"] .related__arrow--prev { left: auto; right: 24px; }
-  [dir="rtl"] .related__arrow--next { right: auto; left: 24px; }
+  .related__arrow--prev { left: 14px; }
+  .related__arrow--next { right: 14px; }
+  [dir="rtl"] .related__arrow--prev { left: auto; right: 14px; }
+  [dir="rtl"] .related__arrow--next { right: auto; left: 14px; }
   [dir="rtl"] .related__arrow svg { transform: scaleX(-1); }
 }
 @media (min-width: 1000px) {
   .related__track { grid-auto-columns: calc((100% - 30px) / 4); }
+}
+/* Souris : flèches encore plus discrètes (à demi visibles, nettes au survol de la rangée) ; rangée « attrapable » */
+@media (hover: hover) and (pointer: fine) {
+  .related__arrow { opacity: 0.55; }
+  .related__carousel:hover .related__arrow, .related__arrow:focus-visible { opacity: 1; }
+  .related__track { cursor: grab; }
+  .related__track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none; }
+  .related__track.is-dragging a { cursor: grabbing; }
+  /* Survol d'une carte : photo qui zoome doucement, ombre légère (la carte ne bouge pas, le clic reste précis) */
+  .product-card--compact .product-card__media .product-image img { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .related .product-card--compact { transition: box-shadow 0.35s var(--ease); }
+  .related .product-card--compact.is-visible:hover { box-shadow: 0 10px 26px rgba(30, 30, 25, 0.1); }
+  .product-card--compact:hover .product-card__media .product-image img { transform: scale(1.05); }
+  .product-card--compact:hover .product-card__name a { color: var(--green); }
+  .related__track.is-dragging .product-card--compact:hover .product-card__media .product-image img { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card--compact .product-card__media .product-image img, .related__arrow { transition: none; }
+  .product-card--compact:hover .product-card__media .product-image img { transform: none; }
 }
 .product-card--compact { height: 100%; border: 0; border-radius: 16px; background: #f5f5f4; box-shadow: none; }
 .product-card--compact, .product-card--compact.is-visible:hover { transform: none; box-shadow: none; }
