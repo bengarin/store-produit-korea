@@ -1938,3 +1938,53 @@ html[lang="ar"] .home-head__title { font-family: var(--font-sans); font-weight: 
   .home .moment .demo-note { color: rgba(247, 239, 220, 0.75); }
   .home .moment + .ritual { padding-top: calc(36px * var(--space-scale, 1)); }
 }
+
+/* « Les produits du moment » — tablette et ordinateur (≥ 700 px) : fond vert olive papier (visuel horizontal fourni,
+   en 3 morceaux comme sur mobile), en-tête centré ivoire, cartes ivoire, flèches blanches cerclées (maquette). */
+@media (min-width: 700px) {
+  .home .moment {
+    position: relative; isolation: isolate; padding: clamp(84px, 8vw, 116px) 0 clamp(88px, 8.4vw, 122px);
+    background:
+      /* bande sous le fondu du papier (aussi haute que le fondu : 12 % du papier ≈ 1,3 % de la largeur) */
+      linear-gradient(180deg, #f7f3ed 0, #f7f3ed max(14px, 1.5vw), transparent max(14px, 1.5vw)),
+      linear-gradient(0deg, var(--bg) 0, var(--bg) max(14px, 1.5vw), transparent max(14px, 1.5vw)),
+      url('../assets/backgrounds/moment-desktop-middle.webp') top center / 100% auto repeat-y,
+      #3f4b0e;
+  }
+  .home .moment::before, .home .moment::after {
+    content: ''; position: absolute; left: 0; right: 0; z-index: -1; aspect-ratio: 1672 / 180;
+    background: center / 100% 100% no-repeat; pointer-events: none;
+  }
+  .home .moment::before { top: 0; background-image: url('../assets/backgrounds/moment-desktop-top.webp'); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%); mask-image: linear-gradient(180deg, transparent 0, #000 12%); }
+  .home .moment::after { bottom: 0; background-image: url('../assets/backgrounds/moment-desktop-bottom.webp'); -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 12%); mask-image: linear-gradient(0deg, transparent 0, #000 12%); }
+  /* en-tête centré (comme la maquette) */
+  .home .moment .section-head, .home .moment .section-head--split { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; margin-bottom: 30px; }
+  .home .moment .section-head > div { display: grid; justify-items: center; }
+  .home .moment .eyebrow { display: inline-flex; align-items: center; gap: 16px; color: #efe3c6; letter-spacing: 0.22em; }
+  .home .moment .eyebrow::before, .home .moment .eyebrow::after { content: ''; width: 56px; height: 1px; background: rgba(239, 227, 198, 0.7); }
+  html[lang="ar"] .home .moment .eyebrow { letter-spacing: 0; }
+  .home .moment .section-title { color: #f7efdc; }
+  .home .moment .section-intro { margin-inline: auto; max-width: 640px; color: rgba(247, 239, 220, 0.9); }
+  .home .moment .text-arrow { margin-top: 6px; color: #f7efdc; font-size: 16px; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(247, 239, 220, 0.55); }
+  /* cartes ivoire */
+  .home .moment .carousel__track { padding-bottom: 26px; }
+  .home .moment .product-card--catalog { background: #faf3e3; border-color: rgba(255, 255, 255, 0.4); border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18); }
+  .home .moment .product-card--catalog .product-card__media { margin: 10px 10px 0; border-radius: 11px; overflow: hidden; }
+  .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.2); }
+  .home .moment .product-card--catalog .product-card__actions .btn { min-height: 48px; border-radius: 10px; }
+  /* flèches blanches cerclées, dans la marge verte */
+  .home .moment .carousel__arrow { top: 40%; width: 48px; height: 48px; border: 2px solid rgba(247, 239, 220, 0.9); background: rgba(63, 75, 14, 0.35); color: #f7efdc; box-shadow: none; }
+  .home .moment .carousel__arrow:hover:not(:disabled) { background: rgba(247, 239, 220, 0.16); }
+  .home .moment .carousel__arrow:disabled { opacity: 0.3; }
+  .home .moment .carousel__count { color: rgba(247, 239, 220, 0.85); direction: ltr; unicode-bidi: isolate; }
+  .home .moment .carousel__dot::before { background: rgba(247, 239, 220, 0.4); }
+  .home .moment .carousel__dot.is-active::before { background: #f7efdc; }
+  .home .moment .demo-note { color: rgba(247, 239, 220, 0.75); }
+  .home .moment + .ritual { padding-top: calc(48px * var(--space-scale, 1)); }
+}
+@media (min-width: 1300px) {
+  .home .moment .carousel__arrow--prev { left: -76px; }
+  .home .moment .carousel__arrow--next { right: -76px; }
+  [dir="rtl"] .home .moment .carousel__arrow--prev { left: auto; right: -76px; }
+  [dir="rtl"] .home .moment .carousel__arrow--next { right: auto; left: -76px; }
+}
