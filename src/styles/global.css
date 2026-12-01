@@ -1628,3 +1628,17 @@ html[lang="ar"] .product-card--catalog .product-card__price { font-family: var(-
   .products-page--catalog .collection__sidebar .filter-option.is-empty { opacity: 0.5; }
   .products-page--catalog .collection__sidebar .filter-option input:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 }
+
+/* « Afficher plus de produits » (page catalogue) : progression + bouton, centrés sous la grille.
+   overflow-anchor: none : le navigateur ne fait pas défiler la page quand le lot suivant s'ajoute au-dessus. */
+.load-more { display: grid; justify-items: center; gap: 12px; margin-top: var(--s-8); overflow-anchor: none; }
+.load-more__progress { margin: 0; color: var(--muted, #6b6b6b); font-size: 15px; }
+.load-more__bar { width: min(240px, 70%); height: 4px; border: 0; border-radius: 4px; background: #ece3d4; overflow: hidden; -webkit-appearance: none; appearance: none; }
+.load-more__bar::-webkit-progress-bar { background: #ece3d4; border-radius: 4px; }
+.load-more__bar::-webkit-progress-value { background: var(--green); border-radius: 4px; }
+.load-more__bar::-moz-progress-bar { background: var(--green); border-radius: 4px; }
+.load-more__btn { min-width: min(300px, 100%); min-height: 48px; }
+@media (max-width: 699px) {
+  .load-more__progress { font-size: 16px; }
+  .load-more__btn { width: 100%; font-size: 16px; }
+}

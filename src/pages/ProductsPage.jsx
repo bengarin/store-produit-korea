@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Heart, SlidersHorizontal, X } from 'lucide-react';
 import Header from '../components/Header.jsx';
@@ -17,6 +17,9 @@ import { track } from '../analytics/metaPixel.js';
 import { activeCount, matches, optionCounts, readFilters, sortProducts, writeFilters } from '../utils/collectionFilters.js';
 
 const EMPTY = { category: 'all', price: null, options: {}, sort: 'recommandes' };
+// Nombre de produits affichés au départ, puis à chaque clic sur « Afficher plus de produits »
+// (12 = lignes complètes à 1, 2 ou 3 colonnes). Aucun chargement automatique au défilement.
+const PAGE_SIZE = 12;
 
 /**
  * Page produits (catalogue, catégorie, résultats de recherche, favoris, ingrédient) et page d'une collection
@@ -72,6 +75,26 @@ export default function ProductsPage() {
   const ctx = useMemo(() => ({ inCategory }), [inCategory]);
   const filterFor = useCallback((state) => pool.filter((p) => matches(p, state, ctx)), [pool, ctx]);
   const visible = useMemo(() => sortProducts(filterFor(filters), filters.sort), [filterFor, filters]);
+
+  // Affichage par lots : on revient au 1er lot quand la liste change (filtres, tri, recherche, collection),
+  // mais pas quand un favori est ajouté ou retiré.
+  const listKey = `${slug || ''}|${query}|${JSON.stringify(filters)}`;
+  const [paging, setPaging] = useState({ key: listKey, shown: PAGE_SIZE });
+  const shown = paging.key === listKey ? paging.shown : PAGE_SIZE;
+  const gridRef = useRef(null);
+  const pendingMore = useRef(null); // { y, from } : position avant le clic, 1er produit du nouveau lot
+  const showMore = () => {
+    pendingMore.current = { y: window.scrollY, from: shown };
+    setPaging({ key: listKey, shown: shown + PAGE_SIZE });
+  };
+  // Après le clic : même position dans la page, et le clavier passe au 1er produit ajouté (sans faire défiler).
+  useLayoutEffect(() => {
+    const pending = pendingMore.current;
+    if (!pending) return;
+    pendingMore.current = null;
+    if (Math.abs(window.scrollY - pending.y) > 1) window.scrollTo(0, pending.y);
+    gridRef.current?.querySelectorAll('.product-card')[pending.from]?.querySelector('a')?.focus({ preventScroll: true });
+  }, [shown]);
 
   /** Compteurs affichés à côté de chaque choix, pour un état de filtres donné. */
   const panelProps = useCallback((state) => {
@@ -206,8 +229,17 @@ export default function ProductsPage() {
                 <li><button type="button" className="filter-clear" onClick={clearAll}>{t('price.clearAll')}</button></li>
               </ul>
             )}
-            <ProductGrid items={visible} catalog showCount={false} emptyText={empty}
-              emptyAction={chips.length > 0 && <button type="button" className="btn btn--outline" onClick={clearAll}>{t('price.clearAll')}</button>} />
+            <div ref={gridRef}>
+              <ProductGrid items={visible.slice(0, shown)} catalog showCount={false} emptyText={empty}
+                emptyAction={chips.length > 0 && <button type="button" className="btn btn--outline" onClick={clearAll}>{t('price.clearAll')}</button>} />
+            </div>
+            {visible.length > shown && (
+              <div className="load-more">
+                <p className="load-more__progress">{t('grid.progress', { shown, total: visible.length })}</p>
+                <progress className="load-more__bar" value={shown} max={visible.length} aria-hidden="true" />
+                <button type="button" className="btn btn--outline load-more__btn" onClick={showMore}>{t('grid.more')}</button>
+              </div>
+            )}
           </div>
         </div>
         )}
