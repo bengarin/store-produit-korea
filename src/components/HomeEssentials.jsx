@@ -17,10 +17,14 @@ const MAX_CARDS = 4;
  * puis jusqu'à 4 produits EN LIGNE de la collection choisie (4 par ligne sur ordinateur, 2 sur mobile).
  * - Données réelles uniquement : photo, nom, prix, état du stock, panier et favoris existants.
  * - Étoiles seulement s'il existe des avis produits APPROUVÉS (fournis par le serveur) ; sinon rien.
- * - Collection sans produit en ligne : message « bientôt », jamais de produit fictif.
+ * - Seules les collections qui ont des produits en ligne ont un onglet (aucune section s'il n'y en a pas).
  */
 export default function HomeEssentials() {
-  const { homeCollections, products } = useCatalog();
+  const { homeCollections: allHomeCollections, products } = useCatalog();
+  const homeCollections = useMemo(
+    () => allHomeCollections.filter((c) => products.some((p) => p.collections.includes(c.id))),
+    [allHomeCollections, products],
+  );
   const { t } = useI18n();
   const [selected, setSelected] = useState(null);
   const tabRefs = useRef([]);

@@ -38,7 +38,7 @@ export default function ProductCollection({ section }) {
         </Reveal>
         {shown.length > 0 && (
           <Reveal>
-            <ProductCarousel products={shown} label={heading} />
+            <ProductCarousel products={shown} label={heading} catalog />
           </Reveal>
         )}
         {STORE_CONFIG.showDemoNotices && <p className="demo-note">{t('demo.prices')}</p>}

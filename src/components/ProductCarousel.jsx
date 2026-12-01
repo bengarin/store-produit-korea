@@ -14,7 +14,7 @@ const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)
  * Carrousel natif (scroll-snap) : glisser au doigt sur mobile, flèches sur desktop.
  * 1 carte visible (mobile) → 2 (tablette) → 3 (desktop), défini en CSS.
  */
-export default function ProductCarousel({ products, label }) {
+export default function ProductCarousel({ products, label, catalog = false }) {
   const track = useRef(null);
   const frame = useRef(0);
   const [state, setState] = useState({ index: 0, pages: 1, atStart: true, atEnd: false });
@@ -72,7 +72,9 @@ export default function ProductCarousel({ products, label }) {
       <div className="carousel__track" ref={track} onScroll={onScroll} tabIndex={0}>
         {products.map((p, i) => (
           <div className="carousel__slide" key={p.id} role="group" aria-roledescription={t('carousel.slide')} aria-label={t('carousel.position', { index: i + 1, total: products.length })}>
-            <ProductCard product={p} variant="scene" animate={false} isFavorite={favorites.includes(p.id)} onToggleFavorite={toggleFavorite} onAdd={handleAdd} />
+            {catalog
+              ? <ProductCard product={p} animate={false} catalogLayout hoverSwap isFavorite={favorites.includes(p.id)} onToggleFavorite={toggleFavorite} onAdd={handleAdd} />
+              : <ProductCard product={p} variant="scene" animate={false} isFavorite={favorites.includes(p.id)} onToggleFavorite={toggleFavorite} onAdd={handleAdd} />}
           </div>
         ))}
       </div>
