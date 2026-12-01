@@ -11,14 +11,15 @@ const MAX_TILES = 8;
 /**
  * Accueil — « Explorer par catégorie » : catégories principales qui ont des produits en ligne (les plus fournies
  * d'abord), chacune illustrée par la VRAIE photo d'un de ses produits en stock, avec le nombre de
- * produits (photo différente de celles de la bannière quand c'est possible). Lien = catalogue filtré sur la catégorie. 4 colonnes sur ordinateur, rangée qui glisse sur mobile.
+ * produits (une photo différente par catégorie). Lien = catalogue filtré sur la catégorie.
+ * 4 colonnes sur ordinateur, rangée qui glisse sur mobile.
  */
-export default function HomeCategories({ heroIds = [] }) {
+export default function HomeCategories() {
   const { products, categories, inCategory } = useCatalog();
   const { t, tc } = useI18n();
 
   const tiles = useMemo(() => {
-    const used = new Set(heroIds);
+    const used = new Set();
     return categories
       .map((c) => ({ c, list: products.filter((p) => inCategory(p, c.id)) }))
       .sort((a, b) => b.list.length - a.list.length)
@@ -31,7 +32,7 @@ export default function HomeCategories({ heroIds = [] }) {
       })
       .filter((x) => x.count > 0 && x.photo)
       .slice(0, MAX_TILES);
-  }, [products, categories, inCategory, heroIds]);
+  }, [products, categories, inCategory]);
 
   if (tiles.length < 2) return null;
   return (

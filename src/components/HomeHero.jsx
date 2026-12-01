@@ -1,38 +1,19 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, HandCoins, Truck } from 'lucide-react';
-import ProductImage from './ProductImage.jsx';
+import { ArrowRight } from 'lucide-react';
 import ThemeLink from '../theme/ThemeLink.jsx';
-import { useCatalog } from '../context/CatalogContext.jsx';
 import { useI18n } from '../i18n/I18nContext.jsx';
-import { formatPrice } from '../utils/currency.js';
-import { productStatus } from '../utils/variants.js';
+import heroDesktop from '../assets/backgrounds/home-hero.webp';
+import heroDesktop1000 from '../assets/backgrounds/home-hero-1000.webp';
+import heroMobile from '../assets/backgrounds/home-hero-mobile.webp';
 
 /**
- * Bannière d'accueil : textes à gauche (ceux de l'administration : 1re diapositive d'Admin → Visuels marketing,
- * sinon section « hero » du thème), et à droite 3 VRAIES photos de produits du catalogue (photo principale,
- * jamais retouchée ni recadrée : cadres carrés comme les photos). Chaque photo mène à sa fiche, avec nom et prix.
- * Produits choisis automatiquement : en stock, avec photo, de 3 catégories différentes (les plus fournies).
+ * Bannière d'accueil sur le visuel Jodhur (fond ivoire en haut, bande vert olive et papier déchiré en bas,
+ * produits à droite). Textes = ceux de l'administration (1re diapositive d'Admin → Visuels marketing, sinon
+ * section « hero » du thème) : titre sur la zone ivoire, phrase + boutons sur la bande verte, à gauche.
+ * Ordinateur (≥ 900 px) : texte posé sur le visuel, calé sur la limite ivoire / vert (62,5 % de la hauteur du
+ * visuel). Mobile : texte sur fond ivoire, puis le visuel recadré sur les produits.
  */
-/** 3 produits de la bannière : en stock, avec photo, de 3 catégories différentes (les plus fournies d'abord). */
-export function heroPicks(products, categories, inCategory) {
-  const ok = products.filter((p) => productStatus(p) === 'available' && p.cardImage?.src);
-  const ranked = categories
-    .map((c) => ({ c, list: ok.filter((p) => inCategory(p, c.id)) }))
-    .filter((x) => x.list.length)
-    .sort((a, b) => b.list.length - a.list.length);
-  const chosen = [];
-  ranked.forEach(({ list }) => {
-    if (chosen.length >= 3) return;
-    const p = list.find((x) => !chosen.includes(x));
-    if (p) chosen.push(p);
-  });
-  ok.forEach((p) => { if (chosen.length < 3 && !chosen.includes(p)) chosen.push(p); });
-  return chosen;
-}
-
 export default function HomeHero({ slide = null, section = null }) {
-  const { products, categories, inCategory } = useCatalog();
   const { t, tc, lang } = useI18n();
 
   const copy = useMemo(() => {
@@ -44,43 +25,31 @@ export default function HomeHero({ slide = null, section = null }) {
     return { eyebrow: tc(s.eyebrow), heading: tc(s.heading), text: tc(s.text), buttonLabel: tc(s.buttonLabel), buttonLink: s.buttonLink };
   }, [slide, section, lang, tc]);
 
-  const picks = useMemo(() => heroPicks(products, categories, inCategory), [products, categories, inCategory]);
-
   // Lien du bouton : celui de l'administration, sauf l'ancienne ancre de la page (« #collection ») → boutique.
   const mainLink = copy.buttonLink && !copy.buttonLink.startsWith('#') ? copy.buttonLink : '/produits';
 
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
-      <div className="container home-hero__inner">
-        <div className="home-hero__copy">
+      <div className="home-hero__media">
+        <picture>
+          <source media="(min-width: 900px)" srcSet={`${heroDesktop1000} 1000w, ${heroDesktop} 1672w`} sizes="100vw" width="1672" height="941" />
+          <img src={heroMobile} width="900" height="762" alt={t('home.heroAlt')} fetchpriority="high" decoding="async" />
+        </picture>
+      </div>
+      <div className="home-hero__layout container">
+        <div className="home-hero__top">
           {copy.eyebrow && <p className="home-hero__eyebrow">{copy.eyebrow}</p>}
           <h1 className="home-hero__title" id="home-hero-title">{copy.heading}</h1>
+        </div>
+        <div className="home-hero__bottom">
           {copy.text && <p className="home-hero__text">{copy.text}</p>}
           <div className="home-hero__actions">
-            <ThemeLink to={mainLink} className="btn btn--primary btn--lg">
+            <ThemeLink to={mainLink} className="home-hero__cta">
               {copy.buttonLabel || t('home.shopAll')} <ArrowRight size={17} aria-hidden="true" className="home-hero__arrow" />
             </ThemeLink>
             <a href="#categories" className="home-hero__secondary">{t('home.byCategory')}</a>
           </div>
-          <ul className="home-hero__trust">
-            <li><HandCoins size={18} aria-hidden="true" />{t('trust.cod.title')}</li>
-            <li><Truck size={18} aria-hidden="true" />{t('trust.delivery.title')}</li>
-            <li><BadgeCheck size={18} aria-hidden="true" />{t('trust.authentic.title')}</li>
-          </ul>
         </div>
-        {picks.length === 3 && (
-          <div className="home-hero__visual">
-            {picks.map((p, i) => (
-              <Link key={p.id} to={`/produits/${p.id}`} className={`home-hero__tile home-hero__tile--${i + 1}`}>
-                <ProductImage image={p.cardImage} eager={i === 0} sizes={i === 0 ? '(min-width: 1000px) 420px, 62vw' : '(min-width: 1000px) 210px, 31vw'} />
-                <span className="home-hero__label">
-                  <span className="home-hero__name" dir="auto">{p.displayName}</span>
-                  <span className="home-hero__price">{formatPrice(p.price)}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
       </div>
     </section>
   );
