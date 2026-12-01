@@ -805,13 +805,17 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
    Desktop (≥ 1000px)
    ========================================================================== */
 @media (min-width: 1000px) {
-  .site-header__inner { grid-template-columns: auto 1fr auto; gap: var(--s-8); min-height: 0; padding-block: 8px; padding-inline: var(--gutter); }
-  .site-header .logo { justify-self: start; height: 48px; }
+  /* Logo parfaitement centré (colonnes latérales égales) ; liens à gauche, recherche / langue / panier à droite
+     (côtés inversés en arabe). */
+  .site-header__inner { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "nav logo actions"; gap: var(--s-6); min-height: 0; padding-block: 8px; padding-inline: var(--gutter); }
+  .site-header .logo { grid-area: logo; justify-self: center; height: 48px; }
+  .site-header .site-nav { grid-area: nav; justify-self: start; }
+  .site-header .site-header__actions { grid-area: actions; justify-self: end; gap: 6px; }
   .site-footer__logo { height: 64px; }
   .site-header__menu { display: none; }
   .site-header__start { display: none; }
   .search-btn--end { display: inline-grid; }
-  .site-nav { display: flex; justify-content: center; gap: var(--s-8); }
+  .site-nav { display: flex; justify-content: flex-start; align-items: center; gap: clamp(20px, 2.4vw, 36px); }
   .site-nav a { position: relative; padding: 6px 0; font-size: 14px; color: var(--text-2); transition: color 0.2s; }
   .site-nav a:hover, .site-nav a.active { color: var(--green-deep); }
   .site-nav a.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--green); }
@@ -1782,14 +1786,16 @@ html[lang="ar"] .home-hero__title { font-family: var(--font-sans); font-weight: 
   .home-hero { container-type: inline-size; background: none; }
   .home-hero__frame {
     --h: min(56.28cqw, 640px); --iw: calc(var(--h) * 1.7768);
+    /* Écrans larges : le visuel s'arrête au bord du contenu de la page (1360 px), pas au bord de l'écran */
+    --edge: max(0px, calc((100cqw - 1360px) / 2));
     /* Début du texte : aligné sur le logo et les sections (conteneur de 1200 px), jamais collé au bord */
     --start: max(var(--gutter), 4cqw, calc((100cqw - 1200px) / 2 + var(--gutter)));
-    --stop: calc(100cqw - var(--iw) * 0.64 - 28px); /* bord droit de la zone libre (avant les feuilles) */
+    --stop: calc(100cqw - var(--edge) - var(--iw) * 0.64 - 28px); /* bord droit de la zone libre (avant les feuilles) */
     position: relative; display: block; height: var(--h); overflow: hidden;
     background: url('../assets/backgrounds/home-hero-extend.webp') repeat-x;
-    background-size: auto 100%; background-position: right var(--iw) bottom;
+    background-size: auto 100%; background-position: right calc(var(--iw) + var(--edge)) bottom;
   }
-  .home-hero__media { position: absolute; top: 0; right: 0; bottom: 0; width: var(--iw); }
+  .home-hero__media { position: absolute; top: 0; right: var(--edge); bottom: 0; width: var(--iw); }
   .home-hero__media picture, .home-hero__media img { display: block; width: 100%; height: 100%; }
   .home-hero__media img { object-fit: cover; }
   .home-hero__layout {
@@ -1879,4 +1885,9 @@ html[lang="ar"] .home-head__title { font-family: var(--font-sans); font-weight: 
 /* Petits ordinateurs : la bande verte est basse, on garde seulement le bouton principal */
 @media (min-width: 900px) and (max-width: 1099px) {
   .home-hero__secondary { display: none; }
+}
+
+/* Bannière, écrans larges : le bord droit du visuel se fond dans le prolongement du fond (ivoire / vert / papier) */
+@media (min-width: 1361px) {
+  .home-hero__media img { -webkit-mask-image: linear-gradient(270deg, transparent 0, rgba(0, 0, 0, 0.35) 3%, #000 11%); mask-image: linear-gradient(270deg, transparent 0, rgba(0, 0, 0, 0.35) 3%, #000 11%); }
 }
