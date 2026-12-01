@@ -12,6 +12,7 @@ import { useCart } from '../context/CartContext.jsx';
 import { STORE_CONFIG } from '../config/store.js';
 import { getIngredientById } from '../data/ingredients.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
+import useStickySidebar from '../hooks/useStickySidebar.js';
 import { track } from '../analytics/metaPixel.js';
 import { activeCount, matches, optionCounts, readFilters, sortProducts, writeFilters } from '../utils/collectionFilters.js';
 
@@ -41,6 +42,8 @@ export default function ProductsPage() {
   const ingredient = getIngredientById(params.get('ingredient'));
   // Listes « sélection » (favoris, ingrédient à l'honneur) : produits seuls, sans filtres ni tri.
   const curated = onlyFavorites || Boolean(ingredient);
+  // Colonne de filtres collante dans les deux sens (ordinateur), sans défilement interne.
+  const sidebarRef = useStickySidebar({ active: !curated });
   const query = (params.get('q') || '').trim();
   // Filtres affichés immédiatement (état local), puis recopiés dans l'adresse (partage, retour arrière).
   const filtersKey = params.toString();
@@ -165,7 +168,7 @@ export default function ProductsPage() {
           <CuratedList items={pool} onlyFavorites={onlyFavorites} />
         ) : (
         <div className="collection">
-          <aside className="collection__sidebar" aria-label={t('filters.title')}>
+          <aside className="collection__sidebar" ref={sidebarRef} aria-label={t('filters.title')}>
             <div className="collection__sidebar-head">
               <h2 className="collection__sidebar-title"><SlidersHorizontal size={20} aria-hidden="true" className="collection__sidebar-icon" />{t('filters.title')}</h2>
               {nActive > 0 && <button type="button" className="filter-clear" onClick={clearAll}>{t('filters.clearShort')}</button>}

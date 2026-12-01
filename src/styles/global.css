@@ -1591,9 +1591,10 @@ html[lang="ar"] .product-card--catalog .product-card__price { font-family: var(-
   .products-page--catalog .collection .product-grid { gap: 22px; }
 
   /* Barre latérale des filtres (maquette) : carte crème, titres et libellés en serif, compteurs « (n) » */
-  /* Défile avec la page (ni position fixe, ni barre de défilement interne) : hauteur naturelle. */
+  /* Collante dans les deux sens (valeur `top` pilotée par useStickySidebar), SANS défilement interne :
+     hauteur naturelle, c'est la page qui défile. */
   .products-page--catalog .collection__sidebar {
-    position: static; max-height: none; overflow: visible;
+    position: sticky; top: calc(var(--header-h, 68px) + 20px); max-height: none; overflow: visible;
     padding: 4px 22px 16px; background: #fcf8f1; border-color: #ece3d6; border-radius: 12px; box-shadow: none;
   }
   .products-page--catalog .collection__sidebar-head { min-height: 64px; }
