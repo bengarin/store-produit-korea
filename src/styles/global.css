@@ -565,6 +565,20 @@ html[dir="rtl"] .hero__controls { direction: rtl; }
 .gallery__stage { position: relative; isolation: isolate; height: clamp(300px, 88vw, 360px); overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: #f6f0e7; }
 .gallery__main { width: 100%; height: 100%; }
 .gallery__main.product-image--contain img { padding: 5%; }
+/* Harmonisation (toutes tailles d'écran) : cadre CARRÉ comme les photos (471 sur 475 sont carrées) ; la grande image
+   est toujours entière (jamais coupée : « contain » même pour une photo d'ambiance), centrée, sans marge ni
+   déformation. Une photo non carrée garde ses proportions, centrée sur le fond crème. Anciens Safari sans
+   aspect-ratio : la hauteur explicite ci-dessus reste en secours. */
+@supports (aspect-ratio: 1 / 1) {
+  .gallery__stage { height: auto; aspect-ratio: 1 / 1; }
+}
+.gallery__main img, .gallery__main.product-image--contain img, .gallery__main.product-image--cover img {
+  padding: 0; object-fit: contain; object-position: center; mix-blend-mode: normal;
+}
+/* Tablette (une seule colonne) : la galerie ne s'étire plus sur toute la largeur */
+@media (min-width: 600px) and (max-width: 859px) {
+  .gallery { max-width: 560px; margin-inline: auto; }
+}
 /* Image principale : ni animation ni transformation sur mobile (avec mix-blend-mode, cause d'image invisible sur Safari iOS). */
 .gallery__arrow { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 253, 249, 0.92); color: var(--green-deep); box-shadow: var(--shadow-sm); transform: translateY(-50%); transition: background-color 0.2s, transform 0.15s var(--ease); }
 .gallery__arrow:hover { background: #fff; }
@@ -578,6 +592,13 @@ html[dir="rtl"] .hero__controls { direction: rtl; }
 .gallery__thumb.is-active { opacity: 1; border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .gallery__thumb .product-image { width: 100%; height: 100%; }
 .gallery__thumb .product-image--contain img { padding: 3%; }
+/* Miniatures : toutes de la même taille (quel que soit le nombre de photos), carrées, même cadrage
+   (photo qui remplit la vignette, centrée) ; s'il y en a trop, la rangée défile sans barre visible. */
+.gallery__thumbs { justify-content: flex-start; }
+.gallery__thumb { flex: 0 0 68px; width: 68px; height: 68px; max-width: none; background: #f6f0e7; }
+.gallery__thumb img, .gallery__thumb .product-image--contain img, .gallery__thumb .product-image--cover img {
+  padding: 0; object-fit: cover; object-position: center; mix-blend-mode: normal;
+}
 .pdp__badge { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill); background: rgba(255, 253, 249, 0.94); box-shadow: var(--shadow-sm); font-size: 12.5px; font-weight: 600; color: var(--green-deep); }
 .pdp__badge svg { color: var(--sage); }
 .pdp__fav { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 253, 249, 0.94); color: var(--green-deep); box-shadow: var(--shadow-sm); transition: transform 0.2s var(--ease); }
@@ -843,8 +864,8 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   .gallery__arrow { width: 46px; height: 46px; }
   .gallery__arrow--prev { left: 16px; }
   .gallery__arrow--next { right: 16px; }
-  .gallery__thumbs { gap: 12px; padding-top: 14px; overflow: visible; }
-  .gallery__thumb { flex: 1 1 0; max-width: none; border-radius: 12px; }
+  .gallery__thumbs { gap: 12px; padding-top: 14px; overflow-x: auto; }
+  .gallery__thumb { flex: 0 0 88px; width: 88px; height: 88px; border-radius: 12px; }
   .pdp__badge { top: 18px; left: 18px; font-size: 13px; padding: 7px 14px; }
   .pdp__fav { top: 16px; right: 16px; }
   .pdp__info { padding-top: 8px; }
@@ -862,7 +883,7 @@ select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmln
   .pdp__trust-icon { width: 40px; height: 40px; border: 1px solid #c9d4c3; border-radius: 50%; }
   .pdp__trust strong { display: block; line-height: 1.25; }
   .pdp__trust small { display: block; margin-top: 2px; color: var(--muted); }
-  .gallery__stage { height: auto; aspect-ratio: 1 / 1.05; }
+  .gallery__stage { height: auto; aspect-ratio: 1 / 1; }
   .gallery__main img { transition: transform 0.35s var(--ease); transform-origin: var(--zoom-origin, 50% 50%); }
   .pdp__trust strong { font-size: 14px; }
   .pdp__trust small { font-size: 12.5px; }
