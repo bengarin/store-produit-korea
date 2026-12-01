@@ -12,7 +12,9 @@ import { useI18n } from '../i18n/I18nContext.jsx';
 // `linked` : toute la carte mène à la fiche (le nom du produit couvre la carte ; favoris et panier restent au-dessus).
 // `hoverSwap` : au survol (souris uniquement), 2e photo du même produit en fondu ; sur écran tactile, photo principale.
 // `catalogLayout` : présentation de la page catalogue (maquette) — cœur à côté du prix, un seul bouton, note réelle seulement.
-function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, animate = true, variant = 'default', linked = false, hoverSwap = false, catalogLayout = false }) {
+// `compact` : carte épurée (« Vous aimerez aussi ») — photo, puis nom et prix dans un bloc clair ; toute la carte mène
+//   à la fiche (ni favori ni bouton panier sur la carte).
+function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, animate = true, variant = 'default', linked = false, hoverSwap = false, catalogLayout = false, compact = false }) {
   const { categoryLabel, topCategory } = useCatalog();
   const { t, tc, autoDir } = useI18n();
   const scene = variant === 'scene';
@@ -53,11 +55,11 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
   return (
     <article
       ref={revealRef}
-      className={`product-card ${scene ? 'product-card--scene' : ''}${catalogLayout ? ' product-card--catalog' : ''}${linked ? ' product-card--linked' : ''} ${animate ? `reveal ${visible ? 'is-visible' : ''}` : 'is-visible'}`}
+      className={`product-card ${scene ? 'product-card--scene' : ''}${catalogLayout ? ' product-card--catalog' : ''}${compact ? ' product-card--compact' : ''}${linked ? ' product-card--linked' : ''} ${animate ? `reveal ${visible ? 'is-visible' : ''}` : 'is-visible'}`}
       style={animate ? { '--reveal-delay': `${Math.min(index, 5) * 80}ms` } : undefined}
     >
-      {!catalogLayout && favButton}
-      {!catalogLayout && <span className="product-card__badge"><Leaf size={13} aria-hidden="true" />{[...new Set(product.categories.map(topCategory))].map((c) => tc(categoryLabel(c))).join(' · ')}</span>}
+      {!catalogLayout && !compact && favButton}
+      {!catalogLayout && !compact && <span className="product-card__badge"><Leaf size={13} aria-hidden="true" />{[...new Set(product.categories.map(topCategory))].map((c) => tc(categoryLabel(c))).join(' · ')}</span>}
       <Link to={url} className="product-card__media" tabIndex={-1} aria-hidden="true">
         <ProductImage image={mainImage} />
         {scene && product.hoverImage && (
@@ -65,6 +67,16 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
         )}
         {swap && <ProductImage image={swap} className="product-card__hover" />}
       </Link>
+      {compact ? (
+        <div className="product-card__body">
+          <h3 className="product-card__name"><Link to={url}>{product.displayName}</Link></h3>
+          <p className="product-card__price">
+            {formatPrice(product.price)}
+            {compare && <s className="product-card__compare"><span className="sr-only">{t('common.compareAt')}</span>{formatPrice(compare)}</s>}
+            {!canBuy && <span className="product-card__stock">{statusLabel}</span>}
+          </p>
+        </div>
+      ) : (
       <div className="product-card__body">
         <h3 className="product-card__name">
           <Link to={url}>{product.displayName}</Link>
@@ -98,6 +110,7 @@ function ProductCard({ product, index = 0, isFavorite, onToggleFavorite, onAdd, 
           </button>
         </div>
       </div>
+      )}
     </article>
   );
 }
