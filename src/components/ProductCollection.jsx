@@ -37,7 +37,7 @@ export default function ProductCollection({ section }) {
           )}
         </Reveal>
         {shown.length > 0 && (
-          <Reveal>
+          <Reveal className="moment__body">
             <ProductCarousel products={shown} label={heading} catalog />
           </Reveal>
         )}

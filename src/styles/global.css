@@ -1892,95 +1892,82 @@ html[lang="ar"] .home-head__title { font-family: var(--font-sans); font-weight: 
   .home-hero__media img { -webkit-mask-image: linear-gradient(270deg, transparent 0, rgba(0, 0, 0, 0.35) 3%, #000 11%); mask-image: linear-gradient(270deg, transparent 0, rgba(0, 0, 0, 0.35) 3%, #000 11%); }
 }
 
-/* « Les produits du moment » — téléphone (< 700 px) : fond vert olive papier (visuel fourni, en 3 morceaux :
-   bord déchiré du haut, milieu texturé répété en miroir, bord déchiré du bas), textes ivoire centrés,
-   cartes ivoire alignées, boutons de 48 px. L'ordinateur et la tablette ne changent pas. */
-@media (max-width: 699px) {
-  .home .moment {
-    position: relative; isolation: isolate; padding: 74px 0 78px;
-    /* sous le fondu du papier : la couleur des sections voisines (et non le vert) */
-    background:
-      linear-gradient(180deg, #f7f3ed 0, #f7f3ed 16px, transparent 16px),
-      linear-gradient(0deg, var(--bg) 0, var(--bg) 16px, transparent 16px),
-      url('../assets/backgrounds/moment-mobile-middle.webp') top center / 100% auto repeat-y,
-      #414a12;
-  }
-  .home .moment::before, .home .moment::after {
-    content: ''; position: absolute; left: 0; right: 0; z-index: -1; aspect-ratio: 800 / 204;
-    background: center / 100% 100% no-repeat; pointer-events: none;
-  }
-  /* le papier se fond dans les sections voisines (pas de ligne droite visible) */
-  .home .moment::before { top: 0; background-image: url('../assets/backgrounds/moment-mobile-top.webp'); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9%); mask-image: linear-gradient(180deg, transparent 0, #000 9%); }
-  .home .moment::after { bottom: 0; background-image: url('../assets/backgrounds/moment-mobile-bottom.webp'); -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 9%); mask-image: linear-gradient(0deg, transparent 0, #000 9%); }
-  .home .moment .section-head { text-align: center; justify-items: center; margin-bottom: 22px; }
-  .home .moment .eyebrow { display: inline-flex; align-items: center; gap: 12px; color: #efe3c6; letter-spacing: 0.2em; }
-  .home .moment .eyebrow::before, .home .moment .eyebrow::after { content: ''; width: 28px; height: 1px; background: rgba(239, 227, 198, 0.7); }
-  html[lang="ar"] .home .moment .eyebrow { letter-spacing: 0; }
-  .home .moment .section-title { color: #f7efdc; font-size: calc(clamp(36px, 10.5vw, 46px) * var(--heading-scale, 1)); line-height: 1.05; }
-  html[lang="ar"] .home .moment .section-title { font-size: calc(clamp(30px, 8.6vw, 38px) * var(--heading-scale, 1)); line-height: 1.3; }
-  .home .moment .section-intro { margin-top: 10px; color: rgba(247, 239, 220, 0.9); font-size: 16px; line-height: 1.55; }
-  .home .moment .text-arrow { min-height: 44px; color: #f7efdc; font-size: 15.5px; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(247, 239, 220, 0.55); }
-  /* cartes ivoire (photo carrée, nom, prix + favori, bouton) */
-  .home .moment .carousel__track { padding-bottom: 18px; }
-  .home .moment .product-card--catalog { background: #faf3e3; border-color: rgba(255, 255, 255, 0.4); border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18); }
-  .home .moment .product-card--catalog .product-card__media { margin: 8px 8px 0; border-radius: 11px; overflow: hidden; }
-  .home .moment .product-card--catalog .product-card__body { padding: 14px 16px 16px; }
-  .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.2); font-size: 21px; }
-  html[lang="ar"] .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.4); }
-  .home .moment .product-card--catalog .product-card__price-row { margin-bottom: 12px; padding-top: 8px; }
-  .home .moment .product-card--catalog .product-card__price { font-size: 21px; }
-  .home .moment .fav-btn.fav-btn--inline { width: 44px; height: 44px; margin-inline-end: -8px; }
-  .home .moment .product-card--catalog .product-card__actions .btn { min-height: 48px; border-radius: 10px; font-size: 16px; }
-  /* repère de position du carrousel, lisible sur le vert */
-  .home .moment .carousel__count { color: rgba(247, 239, 220, 0.85); direction: ltr; unicode-bidi: isolate; }
-  .home .moment .carousel__dot::before { background: rgba(247, 239, 220, 0.4); }
-  .home .moment .carousel__dot.is-active::before { background: #f7efdc; }
-  .home .moment .demo-note { color: rgba(247, 239, 220, 0.75); }
-  .home .moment + .ritual { padding-top: calc(36px * var(--space-scale, 1)); }
-}
 
-/* « Les produits du moment » — tablette et ordinateur (≥ 700 px) : fond vert olive papier (visuel horizontal fourni,
-   en 3 morceaux comme sur mobile), en-tête centré ivoire, cartes ivoire, flèches blanches cerclées (maquette). */
+/* « Les produits du moment » (visuel fourni : papier blanc, bord déchiré, vert olive, bord déchiré, papier blanc).
+   - Titre et sous-titre sur le papier blanc (morceau répété en miroir : jamais déformé).
+   - La zone verte commence au-dessus des cartes : son bord déchiré est accroché à la rangée de cartes, il suit donc
+     la hauteur réelle du titre (1 à 3 lignes selon l'écran et la langue).
+   - Bord déchiré du bas collé au bas de la section. Images à 100 % de la largeur, hauteur proportionnelle.
+   Téléphone (< 700 px) : visuel vertical ; tablette et ordinateur : visuel horizontal. */
+.home .moment {
+  --edge-top: calc(100vw * 88 / 800); --edge-bottom: calc(100vw * 137 / 800);
+  --white: url('../assets/backgrounds/moment-m-white.webp'); --top: url('../assets/backgrounds/moment-m-edge-top.webp');
+  --green: url('../assets/backgrounds/moment-m-green.webp'); --bottom: url('../assets/backgrounds/moment-m-edge-bottom.webp');
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 56px 0 calc(var(--edge-bottom) + 26px);
+  /* fondu doux avec la section du dessus (pas de ligne droite) */
+  background: linear-gradient(180deg, #f7f3ed 0, rgba(247, 243, 237, 0) 48px), #f4efe7 var(--white) top center / 100% auto repeat-y;
+}
+.home .moment .moment__body { position: relative; }
+.home .moment .moment__body::before {
+  content: ''; position: absolute; z-index: -1; left: calc(50% - 50vw); width: 100vw;
+  top: calc(-1 * (var(--edge-top) + 34px)); bottom: -2000px;
+  background: var(--top) top center / 100% auto no-repeat, var(--green) top center / 100% auto repeat-y, #4e551b;
+  background-origin: border-box;
+}
+/* le vert texturé commence juste sous le bord déchiré */
+.home .moment .moment__body::before { background-position: top center, center var(--edge-top), 0 0; }
+.home .moment::after {
+  content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--edge-bottom);
+  background: var(--bottom) bottom center / 100% 100% no-repeat; pointer-events: none;
+}
+/* en-tête sur le papier blanc : centré, vert olive */
+.home .moment .section-head, .home .moment .section-head--split { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; margin-bottom: calc(var(--edge-top) + 34px + 8px); }
+.home .moment .section-head > div { display: grid; justify-items: center; }
+.home .moment .eyebrow { display: inline-flex; align-items: center; gap: 12px; color: var(--olive); letter-spacing: 0.2em; }
+.home .moment .eyebrow::before, .home .moment .eyebrow::after { content: ''; width: 28px; height: 1px; background: rgba(78, 94, 5, 0.55); }
+html[lang="ar"] .home .moment .eyebrow { letter-spacing: 0; }
+.home .moment .section-title { color: var(--olive-deep); }
+.home .moment .section-intro { margin-inline: auto; max-width: 640px; color: #4b4a3f; }
+.home .moment .text-arrow { color: var(--olive-deep); text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(78, 94, 5, 0.45); }
+/* cartes ivoire sur le vert */
+.home .moment .carousel__track { padding-bottom: 20px; }
+.home .moment .product-card--catalog { background: #faf3e3; border-color: rgba(255, 255, 255, 0.45); border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18); }
+.home .moment .product-card--catalog .product-card__media { margin: 8px 8px 0; border-radius: 11px; overflow: hidden; }
+.home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.2); }
+html[lang="ar"] .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.4); }
+.home .moment .product-card--catalog .product-card__actions .btn { min-height: 48px; border-radius: 10px; }
+.home .moment .fav-btn.fav-btn--inline { width: 44px; height: 44px; margin-inline-end: -8px; }
+.home .moment .carousel__count { color: rgba(247, 239, 220, 0.85); direction: ltr; unicode-bidi: isolate; }
+.home .moment .carousel__dot::before { background: rgba(247, 239, 220, 0.4); }
+.home .moment .carousel__dot.is-active::before { background: #f7efdc; }
+.home .moment .demo-note { position: relative; z-index: 1; color: rgba(247, 239, 220, 0.75); }
+.home .moment + .ritual { padding-top: calc(36px * var(--space-scale, 1)); }
+@media (max-width: 699px) {
+  .home .moment .section-title { font-size: calc(clamp(36px, 10.5vw, 46px) * var(--heading-scale, 1)); line-height: 1.05; }
+  html[lang="ar"] .home .moment .section-title { font-size: calc(clamp(30px, 8.6vw, 38px) * var(--heading-scale, 1)); line-height: 1.3; }
+  .home .moment .section-intro { font-size: 16px; line-height: 1.55; }
+  .home .moment .product-card--catalog .product-card__body { padding: 14px 16px 16px; }
+  .home .moment .product-card--catalog .product-card__name { font-size: 21px; }
+  .home .moment .product-card--catalog .product-card__price { font-size: 21px; }
+  .home .moment .product-card--catalog .product-card__actions .btn { font-size: 16px; }
+}
 @media (min-width: 700px) {
   .home .moment {
-    position: relative; isolation: isolate; padding: clamp(84px, 8vw, 116px) 0 clamp(88px, 8.4vw, 122px);
-    background:
-      /* bande sous le fondu du papier (aussi haute que le fondu : 12 % du papier ≈ 1,3 % de la largeur) */
-      linear-gradient(180deg, #f7f3ed 0, #f7f3ed max(14px, 1.5vw), transparent max(14px, 1.5vw)),
-      linear-gradient(0deg, var(--bg) 0, var(--bg) max(14px, 1.5vw), transparent max(14px, 1.5vw)),
-      url('../assets/backgrounds/moment-desktop-middle.webp') top center / 100% auto repeat-y,
-      #3f4b0e;
+    --edge-top: calc(100vw * 94 / 1672); --edge-bottom: calc(100vw * 120 / 1672);
+    --white: url('../assets/backgrounds/moment-d-white.webp'); --top: url('../assets/backgrounds/moment-d-edge-top.webp');
+    --green: url('../assets/backgrounds/moment-d-green.webp'); --bottom: url('../assets/backgrounds/moment-d-edge-bottom.webp');
+    padding-top: clamp(64px, 6vw, 92px); padding-bottom: calc(var(--edge-bottom) + 34px);
   }
-  .home .moment::before, .home .moment::after {
-    content: ''; position: absolute; left: 0; right: 0; z-index: -1; aspect-ratio: 1672 / 180;
-    background: center / 100% 100% no-repeat; pointer-events: none;
-  }
-  .home .moment::before { top: 0; background-image: url('../assets/backgrounds/moment-desktop-top.webp'); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%); mask-image: linear-gradient(180deg, transparent 0, #000 12%); }
-  .home .moment::after { bottom: 0; background-image: url('../assets/backgrounds/moment-desktop-bottom.webp'); -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 12%); mask-image: linear-gradient(0deg, transparent 0, #000 12%); }
-  /* en-tête centré (comme la maquette) */
-  .home .moment .section-head, .home .moment .section-head--split { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; margin-bottom: 30px; }
-  .home .moment .section-head > div { display: grid; justify-items: center; }
-  .home .moment .eyebrow { display: inline-flex; align-items: center; gap: 16px; color: #efe3c6; letter-spacing: 0.22em; }
-  .home .moment .eyebrow::before, .home .moment .eyebrow::after { content: ''; width: 56px; height: 1px; background: rgba(239, 227, 198, 0.7); }
-  html[lang="ar"] .home .moment .eyebrow { letter-spacing: 0; }
-  .home .moment .section-title { color: #f7efdc; }
-  .home .moment .section-intro { margin-inline: auto; max-width: 640px; color: rgba(247, 239, 220, 0.9); }
-  .home .moment .text-arrow { margin-top: 6px; color: #f7efdc; font-size: 16px; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: rgba(247, 239, 220, 0.55); }
-  /* cartes ivoire */
+  .home .moment .moment__body::before { top: calc(-1 * (var(--edge-top) + 44px)); }
+  .home .moment .section-head, .home .moment .section-head--split { margin-bottom: calc(var(--edge-top) + 44px + 10px); }
+  .home .moment .eyebrow::before, .home .moment .eyebrow::after { width: 56px; }
   .home .moment .carousel__track { padding-bottom: 26px; }
-  .home .moment .product-card--catalog { background: #faf3e3; border-color: rgba(255, 255, 255, 0.4); border-radius: 16px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18); }
-  .home .moment .product-card--catalog .product-card__media { margin: 10px 10px 0; border-radius: 11px; overflow: hidden; }
-  .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.2); }
-  .home .moment .product-card--catalog .product-card__actions .btn { min-height: 48px; border-radius: 10px; }
-  /* flèches blanches cerclées, dans la marge verte */
+  .home .moment .product-card--catalog .product-card__media { margin: 10px 10px 0; }
+  /* flèches blanches cerclées */
   .home .moment .carousel__arrow { top: 40%; width: 48px; height: 48px; border: 2px solid rgba(247, 239, 220, 0.9); background: rgba(63, 75, 14, 0.35); color: #f7efdc; box-shadow: none; }
   .home .moment .carousel__arrow:hover:not(:disabled) { background: rgba(247, 239, 220, 0.16); }
   .home .moment .carousel__arrow:disabled { opacity: 0.3; }
-  .home .moment .carousel__count { color: rgba(247, 239, 220, 0.85); direction: ltr; unicode-bidi: isolate; }
-  .home .moment .carousel__dot::before { background: rgba(247, 239, 220, 0.4); }
-  .home .moment .carousel__dot.is-active::before { background: #f7efdc; }
-  .home .moment .demo-note { color: rgba(247, 239, 220, 0.75); }
-  .home .moment + .ritual { padding-top: calc(48px * var(--space-scale, 1)); }
 }
 @media (min-width: 1300px) {
   .home .moment .carousel__arrow--prev { left: -76px; }
