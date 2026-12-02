@@ -2034,3 +2034,40 @@ html[lang="ar"] .home .moment .product-card--catalog .product-card__price { font
 @media (min-width: 1280px) {
   .home .moment .carousel__track { grid-auto-columns: calc((100% - 60px) / 4); }
 }
+
+/* « Les produits du moment » — TÉLÉPHONE (< 700 px), mise en page simplifiée :
+   titre compact ; carrousel horizontal de cartes verticales compactes (photo carrée, nom, prix + cœur, bouton compact) ;
+   une carte entière + le bord de la suivante (≈ 60 px) pour inviter à faire glisser ; aucun texte géant. */
+@media (max-width: 699px) {
+  .home .moment { padding-top: 22px; }
+  .home .moment .section-head, .home .moment .section-head--split { gap: 4px; }
+  .home .moment .eyebrow { margin-bottom: 2px; font-size: 11px; letter-spacing: 0.18em; }
+  .home .moment .eyebrow::before, .home .moment .eyebrow::after { width: 20px; }
+  .home .moment .section-title { font-size: calc(clamp(27px, 7.8vw, 32px) * var(--heading-scale, 1)); line-height: 1.1; }
+  html[lang="ar"] .home .moment .section-title { font-size: calc(clamp(24px, 6.8vw, 28px) * var(--heading-scale, 1)); line-height: 1.35; }
+  .home .moment .section-intro { margin-top: 4px; max-width: 34ch; font-size: 14.5px; line-height: 1.5; }
+  .home .moment .text-arrow { min-height: 36px; margin-top: 0; font-size: 14.5px; }
+  /* carrousel : largeur de carte = écran − marges − aperçu de la suivante */
+  .home .moment .carousel__track { grid-auto-columns: calc(100% - 76px); gap: 12px; padding: 4px var(--gutter) 14px; scroll-padding-inline: var(--gutter); }
+  .home .moment .product-card--catalog { border-radius: 14px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16); }
+  .home .moment .product-card--catalog .product-card__media { margin: 6px 6px 0; border-radius: 10px; }
+  .home .moment .product-card--catalog .product-card__body { padding: 10px 12px 12px; }
+  .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.25); font-size: 16px; line-height: 1.25; }
+  html[lang="ar"] .home .moment .product-card--catalog .product-card__name { min-height: calc(2em * 1.4); font-size: 14.5px; line-height: 1.4; }
+  .home .moment .product-card--catalog .product-card__price-row { margin: auto 0 8px; padding-top: 4px; }
+  .home .moment .product-card--catalog .product-card__price { font-size: 18px; }
+  html[lang="ar"] .home .moment .product-card--catalog .product-card__price { font-size: 16px; }
+  .home .moment .fav-btn.fav-btn--inline { width: 40px; height: 40px; margin-inline-end: -8px; }
+  .home .moment .fav-btn.fav-btn--inline svg { width: 19px; height: 19px; }
+  .home .moment .product-card--catalog .product-card__actions .btn { min-height: 40px; padding-inline: 10px; gap: 6px; border-radius: 9px; font-size: 14px; }
+  .home .moment .product-card--catalog .product-card__actions .btn svg { width: 16px; height: 16px; }
+  /* commandes discrètes */
+  .home .moment .carousel { column-gap: 10px; }
+  .home .moment .carousel__arrow, [dir="rtl"] .home .moment .carousel__arrow { width: 38px; height: 38px; }
+  .home .moment .carousel__count { font-size: 13px; }
+  .home .moment .demo-note { font-size: 12px; }
+}
+/* grands téléphones / petites tablettes (480–699 px) : 2 cartes entières + le bord de la suivante (cartes jamais géantes) */
+@media (min-width: 480px) and (max-width: 699px) {
+  .home .moment .carousel__track { grid-auto-columns: calc((100% - 12px - 64px) / 2); }
+}
