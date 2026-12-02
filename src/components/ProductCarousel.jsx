@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ProductCard from './ProductCard.jsx';
 import { useCart } from '../context/CartContext.jsx';
 import useQuickAdd from '../hooks/useQuickAdd.js';
+import useDragScroll from '../hooks/useDragScroll.js';
 import { useI18n } from '../i18n/I18nContext.jsx';
 
 // Au-delà, les points ne tiennent plus sur une ligne d'un petit écran (26 px chacun, 320 px de large).
@@ -21,6 +22,8 @@ export default function ProductCarousel({ products, label, catalog = false }) {
   const { favorites, toggleFavorite } = useCart();
   const handleAdd = useQuickAdd();
   const { t } = useI18n();
+  // Ordinateur : la rangée se glisse aussi à la souris (le doigt garde le défilement natif).
+  useDragScroll(track, [products.length]);
 
   const measure = useCallback(() => {
     const el = track.current;

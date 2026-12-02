@@ -1964,14 +1964,73 @@ html[lang="ar"] .home .moment .product-card--catalog .product-card__name { min-h
   .home .moment .eyebrow::before, .home .moment .eyebrow::after { width: 56px; }
   .home .moment .carousel__track { padding-bottom: 26px; }
   .home .moment .product-card--catalog .product-card__media { margin: 10px 10px 0; }
-  /* flèches blanches cerclées */
-  .home .moment .carousel__arrow { top: 40%; width: 48px; height: 48px; border: 2px solid rgba(247, 239, 220, 0.9); background: rgba(63, 75, 14, 0.35); color: #f7efdc; box-shadow: none; }
-  .home .moment .carousel__arrow:hover:not(:disabled) { background: rgba(247, 239, 220, 0.16); }
-  .home .moment .carousel__arrow:disabled { opacity: 0.3; }
 }
-@media (min-width: 1300px) {
-  .home .moment .carousel__arrow--prev { left: -76px; }
-  .home .moment .carousel__arrow--next { right: -76px; }
-  [dir="rtl"] .home .moment .carousel__arrow--prev { left: auto; right: -76px; }
-  [dir="rtl"] .home .moment .carousel__arrow--next { right: auto; left: -76px; }
+
+/* « Les produits du moment » — carrousel adapté à chaque écran, commandes alignées, animations discrètes.
+   Cartes visibles : téléphone 1 + un bout de la suivante · tablette 2 · petit ordinateur 3 · grand écran 4.
+   Commandes : une seule barre centrée sous les cartes « ‹  1 / 10  › » (mêmes places sur tous les écrans). */
+.home .moment .carousel {
+  display: grid; grid-template-columns: 1fr auto auto auto 1fr; grid-template-areas: "track track track track track" ". prev info next .";
+  align-items: center; column-gap: 14px;
+}
+.home .moment .carousel__track {
+  grid-area: track; grid-auto-columns: 76%; gap: 12px; padding: 6px var(--gutter) 18px;
+  scroll-behavior: smooth; cursor: grab;
+}
+.home .moment .carousel__track.is-dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; user-select: none; -webkit-user-select: none; }
+.home .moment .carousel__arrow--prev { grid-area: prev; }
+.home .moment .carousel__arrow--next { grid-area: next; }
+.home .moment .carousel__count, .home .moment .carousel__dots { grid-area: info; min-width: 64px; margin: 0; }
+.home .moment .carousel__arrow, [dir="rtl"] .home .moment .carousel__arrow {
+  position: static; display: grid; place-items: center; width: 44px; height: 44px; inset: auto;
+  border: 1.5px solid rgba(247, 239, 220, 0.85); border-radius: 50%; background: rgba(247, 239, 220, 0.06); color: #f7efdc; box-shadow: none;
+  transition: background-color 0.25s var(--ease), transform 0.2s var(--ease), opacity 0.25s;
+}
+.home .moment .carousel__arrow:hover:not(:disabled) { background: rgba(247, 239, 220, 0.18); transform: scale(1.06); }
+.home .moment .carousel__arrow:active:not(:disabled) { transform: scale(0.94); }
+.home .moment .carousel__arrow:disabled { opacity: 0.32; cursor: default; }
+.home .moment .carousel__arrow:focus-visible { outline: 2px solid #f7efdc; outline-offset: 3px; }
+[dir="rtl"] .home .moment .carousel__arrow svg { transform: scaleX(-1); }
+/* cartes : tailles harmonisées */
+.home .moment .product-card--catalog { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.home .moment .product-card--catalog .product-card__body { padding: 12px 14px 14px; }
+.home .moment .product-card--catalog .product-card__name { font-size: 18px; line-height: 1.2; }
+html[lang="ar"] .home .moment .product-card--catalog .product-card__name { font-size: 15.5px; line-height: 1.4; }
+.home .moment .product-card--catalog .product-card__price-row { margin-bottom: 10px; padding-top: 6px; }
+.home .moment .product-card--catalog .product-card__price { font-size: 20px; }
+html[lang="ar"] .home .moment .product-card--catalog .product-card__price { font-size: 17px; }
+.home .moment .product-card--catalog .product-card__actions .btn { min-height: 46px; font-size: 15px; }
+.home .moment .product-card--catalog .product-card__media .product-image img { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* apparition : les cartes montent en fondu, l'une après l'autre */
+@keyframes moment-card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.home .moment .moment__body.is-visible .carousel__slide { animation: moment-card-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.home .moment .moment__body.is-visible .carousel__slide:nth-child(2) { animation-delay: 70ms; }
+.home .moment .moment__body.is-visible .carousel__slide:nth-child(3) { animation-delay: 140ms; }
+.home .moment .moment__body.is-visible .carousel__slide:nth-child(4) { animation-delay: 210ms; }
+.home .moment .moment__body.is-visible .carousel__slide:nth-child(n + 5) { animation-delay: 280ms; }
+/* survol (souris) : la carte se soulève légèrement, la photo zoome doucement */
+@media (hover: hover) and (pointer: fine) {
+  .home .moment .product-card--catalog.is-visible:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.26); }
+  .home .moment .product-card--catalog:hover .product-card__media .product-image img { transform: scale(1.04); }
+  .home .moment .carousel__track.is-dragging .product-card--catalog:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .moment .moment__body.is-visible .carousel__slide { animation: none; }
+  .home .moment .carousel__track { scroll-behavior: auto; }
+  .home .moment .product-card--catalog, .home .moment .product-card--catalog .product-card__media .product-image img { transition: none; }
+}
+/* espaces resserrés sous les cartes */
+.home .moment .demo-note { margin: 6px 0 0; }
+.home .moment { padding-bottom: calc(var(--edge-bottom) * 0.85 + 8px); } /* le contenu s'arrête juste avant le bord déchiré */
+@media (min-width: 700px) {
+  .home .moment .carousel__track { grid-auto-columns: calc((100% - 16px) / 2); gap: 16px; margin-inline: 0; padding: 6px 0 22px; scroll-padding-inline: 0; }
+  .home .moment { padding-bottom: calc(var(--edge-bottom) * 0.85 + 10px); }
+}
+@media (min-width: 1000px) {
+  .home .moment .carousel__track { grid-auto-columns: calc((100% - 40px) / 3); gap: 20px; }
+  .home .moment .product-card--catalog .product-card__body { padding: 14px 16px 16px; }
+  .home .moment .product-card--catalog .product-card__name { font-size: 19px; }
+}
+@media (min-width: 1280px) {
+  .home .moment .carousel__track { grid-auto-columns: calc((100% - 60px) / 4); }
 }
