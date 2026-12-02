@@ -49,10 +49,13 @@ export default function HomeCategories() {
           {tiles.map(({ c, count, photo }) => (
             <li key={c.id}>
               <Link to={`/produits?categorie=${encodeURIComponent(c.id)}`} className="home-cats__tile">
-                <ProductImage image={photo.cardImage} sizes="(min-width: 1000px) 280px, 42vw" />
+                <ProductImage image={photo.cardImage} sizes="(min-width: 1000px) 300px, (min-width: 700px) 30vw, 46vw" />
                 <span className="home-cats__body">
-                  <span className="home-cats__name">{tc(c.label)}</span>
-                  <span className="home-cats__count">{t('grid.count', { count })}</span>
+                  <span className="home-cats__text">
+                    <span className="home-cats__name">{tc(c.label)}</span>
+                    <span className="home-cats__count">{t('grid.count', { count })}</span>
+                  </span>
+                  <span className="home-cats__go" aria-hidden="true"><ArrowRight size={16} /></span>
                 </span>
               </Link>
             </li>
